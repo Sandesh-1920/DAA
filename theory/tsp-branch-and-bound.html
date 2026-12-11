@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-page="theory/tsp-branch-and-bound.html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSP via Branch &amp; Bound (Theory) | DAA Portfolio</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script src="../assets/config.js"></script>
+  <script src="../assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrap">
+      <header class="topbar" id="topbar"></header>
+      <main class="content">
+        <section class="page-hero">
+          <div class="pill-row">
+            <span class="pill">Part A: Theory</span>
+            <span class="pill amber">Topic v.a</span>
+            <a class="pill green" href="../lab/tsp-branch-and-bound.html">Open Lab 4 &rarr;</a>
+          </div>
+          <h1>Traveling Salesperson Problem (Branch-and-Bound)</h1>
+          <p class="muted">Limitations of Algorithm Power &amp; Intractability: State-space tree construction, lower bounding, and pruning non-promising tours.</p>
+          <div class="jump-bar">
+            <a class="jump-link" href="#intro">1. Introduction</a>
+            <a class="jump-link" href="#desc">2. Description</a>
+            <a class="jump-link" href="#examples">3. Examples (3)</a>
+            <a class="jump-link" href="#algo">4. Pseudocode</a>
+            <a class="jump-link" href="#complexity">5. Complexity</a>
+            <a class="jump-link" href="#apps">6. Applications</a>
+            <a class="jump-link" href="#refs">References</a>
+          </div>
+        </section>
+
+        <section class="section-card" id="intro">
+          <div class="section-header"><span class="step-num">1</span><h2 style="margin:0">Introduction</h2></div>
+          <p>
+            The <strong>Traveling Salesperson Problem (TSP)</strong> asks for a minimum-cost Hamiltonian cycle visiting every city in a weighted graph
+            <code>G = (V, E)</code> exactly once and returning to the starting city. Because the decision version of TSP is <strong>NP-complete</strong>,
+            no polynomial-time exact algorithm is known. Brute force checks <code>(n &minus; 1)!</code> tours, becoming intractable even around <code>n = 13</code>.
+            <strong>Branch-and-Bound (B&amp;B)</strong> combats this combinatorial explosion by computing tight lower bounds at each partial tour
+            and pruning entire subtrees that cannot beat the best tour found so far.
+          </p>
+        </section>
+
+        <section class="section-card" id="desc">
+          <div class="section-header"><span class="step-num">2</span><h2 style="margin:0">State-Space Tree, Bounding &amp; Pruning</h2></div>
+          <ul>
+            <li><strong>State-Space Tree:</strong> Root represents starting at city <code>0</code>. Each level appends one unvisited city until a full tour of length <code>n</code> is formed.</li>
+            <li><strong>Reduced Cost Matrix Lower Bound:</strong> Subtract the minimum finite value from every row, then from every column, until every row and column contains at least one <code>0</code>. The sum of subtracted constants <code>R</code> is a valid lower bound on any tour!</li>
+            <li><strong>Branching Cost Update:</strong> Transitioning from city <code>i</code> to <code>j</code> sets row <code>i</code>, column <code>j</code>, and return edge <code>(j, 0)</code> to <code>&infin;</code>, then re-reduces the matrix by <code>r_child</code>. The child's lower bound is:
+              <code>LB(child) = LB(parent) + M_parent[i][j] + r_child</code>.</li>
+            <li><strong>Best-First Search &amp; Pruning:</strong> Expand nodes in order of smallest <code>LB</code> using a min-heap. Once a complete tour achieves cost <code>bestCost</code>, discard any node (live or newly generated) with <code>LB &ge; bestCost</code>.</li>
+          </ul>
+        </section>
+
+        <section class="section-card" id="examples">
+          <div class="section-header"><span class="step-num">3</span><h2 style="margin:0">Worked Examples (3 Examples)</h2></div>
+
+          <h3>Example 1: Root Matrix Reduction (4 Cities)</h3>
+          <p>Cost matrix rows: <code>[&infin;, 10, 15, 20]</code>, <code>[5, &infin;, 9, 10]</code>, <code>[6, 13, &infin;, 12]</code>, <code>[8, 8, 9, &infin;]</code>.</p>
+          <ul>
+            <li>Row minima: <code>10, 5, 6, 8</code> &rarr; sum = <code>29</code>. After row subtraction, column 3 still has min <code>3</code> &rarr; total root bound <code>LB(root) = 29 + 3 = 32</code>.</li>
+            <li>No tour can cost less than <code>32</code>.</li>
+          </ul>
+
+          <h3>Example 2: Branching &amp; Pruning Non-Promising Children</h3>
+          <p>From city <code>0</code> (root bound <code>32</code>), branching to cities <code>1, 2, 3</code> yields bounds:</p>
+          <ul>
+            <li><code>0 &rarr; 1</code>: <code>LB = 32 + 0 + 0 = 32</code> (most promising, expanded first).</li>
+            <li><code>0 &rarr; 2</code>: <code>LB = 32 + 5 + 0 = 37</code>.</li>
+            <li><code>0 &rarr; 3</code>: <code>LB = 32 + 7 + 0 = 39</code>.</li>
+            <li>Expanding <code>0 &rarr; 1 &rarr; 3 &rarr; 2 &rarr; 0</code> finds a complete tour of cost <strong><code>35</code></strong>. Immediately, nodes <code>0 &rarr; 2</code> (37 &ge; 35) and <code>0 &rarr; 3</code> (39 &ge; 35) are <strong>pruned</strong> without ever expanding them!</li>
+          </ul>
+
+          <h3>Example 3: Infeasible Edge Pruning (<code>&infin;</code>)</h3>
+          <p>If road <code>(2, 1)</code> is blocked (<code>cost = &infin;</code>), any state-space branch attempting transition <code>2 &rarr; 1</code> is skipped immediately, avoiding futile dead-end exploration.</p>
+        </section>
+
+        <section class="section-card" id="algo">
+          <div class="section-header"><span class="step-num">4</span><h2 style="margin:0">Algorithm — Pseudocode</h2></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>Pseudocode — TSP_BranchAndBound(CostMatrix)</span><button class="copy-btn">Copy</button></div>
+<pre><code>ALGORITHM TSP_BranchAndBound(M, n):
+    root.matrix &lt;- copy(M)
+    root.cost &lt;- ReduceMatrix(root.matrix)
+    root.path &lt;- [0]; root.vertex &lt;- 0; root.level &lt;- 0
+    PQ &lt;- MinPriorityQueue ordered by node.cost
+    PQ.push(root)
+    bestCost &lt;- INFINITY
+
+    WHILE PQ is not empty:
+        curr &lt;- PQ.pop()
+        IF curr.cost &gt;= bestCost: CONTINUE    // Prune non-promising branch
+        IF curr.level = n - 1:
+            IF M[curr.vertex][0] &lt; INFINITY:
+                bestCost &lt;- curr.cost
+                bestPath &lt;- curr.path + [0]
+            CONTINUE
+        FOR each nextCity in 0..n-1:
+            IF curr.matrix[curr.vertex][nextCity] != INFINITY:
+                child.matrix &lt;- copy(curr.matrix)
+                Set row curr.vertex, col nextCity, and (nextCity, 0) to INFINITY
+                r &lt;- ReduceMatrix(child.matrix)
+                child.cost &lt;- curr.cost + curr.matrix[curr.vertex][nextCity] + r
+                IF child.cost &lt; bestCost:
+                    child.path &lt;- curr.path + [nextCity]
+                    child.vertex &lt;- nextCity; child.level &lt;- curr.level + 1
+                    PQ.push(child)
+    RETURN bestCost, bestPath</code></pre>
+          </div>
+        </section>
+
+        <section class="section-card" id="complexity">
+          <div class="section-header"><span class="step-num">5</span><h2 style="margin:0">Time &amp; Space Complexity</h2></div>
+          <ul>
+            <li><strong>Worst-Case Time:</strong> Still exponential <code>O(n! &middot; n&sup2;)</code> if all lower bounds tie and no pruning occurs.</li>
+            <li><strong>Typical Practical Time:</strong> Drastically fewer nodes than <code>(n &minus; 1)!</code> (often orders of magnitude speedup on structured/metric instances).</li>
+            <li><strong>Space Complexity:</strong> <code>O(nodes_in_PQ &middot; n&sup2;)</code> because each live search node stores an <code>n &times; n</code> reduced cost matrix.</li>
+          </ul>
+        </section>
+
+        <section class="section-card" id="apps">
+          <div class="section-header"><span class="step-num">6</span><h2 style="margin:0">Applications</h2></div>
+          <ul>
+            <li><strong>Logistics &amp; Last-Mile Delivery:</strong> Vehicle routing and courier parcel sequencing.</li>
+            <li><strong>VLSI &amp; PCB Drilling:</strong> Minimizing robotic drill head travel across thousands of circuit holes.</li>
+            <li><strong>Genome Sequencing &amp; X-Ray Crystallography:</strong> Ordering DNA fragments and minimizing goniometer movement.</li>
+          </ul>
+        </section>
+
+        <section class="section-card" id="refs">
+          <div class="section-header"><span class="step-num">R</span><h2 style="margin:0">References</h2></div>
+          <ul>
+            <li>Little, J. D. C., Murty, K. G., Sweeney, D. W., &amp; Karel, C. (1963). An Algorithm for the Traveling Salesman Problem. <em>Operations Research</em>, 11(6), 972–989.</li>
+            <li>Levitin, A. (2012). <em>Introduction to the Design and Analysis of Algorithms</em>, Chapter 12: Branch-and-Bound.</li>
+          </ul>
+        </section>
+
+        <div class="pager">
+          <a href="./boyer-moore.html"><span class="pager-label">&larr; Previous</span><span class="pager-title">iv.a Boyer–Moore Matching</span></a>
+          <a class="next" href="../lab/index.html"><span class="pager-label">Continue to Part B &rarr;</span><span class="pager-title">Part B: Algorithms Lab Hub</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

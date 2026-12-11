@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-page="theory/boyer-moore.html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boyer–Moore Pattern Matching (Theory) | DAA Portfolio</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script src="../assets/config.js"></script>
+  <script src="../assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrap">
+      <header class="topbar" id="topbar"></header>
+      <main class="content">
+        <section class="page-hero">
+          <div class="pill-row">
+            <span class="pill">Part A: Theory</span>
+            <span class="pill amber">Topic iv.a</span>
+            <a class="pill green" href="../lab/boyer-moore.html">Open Lab 3 &rarr;</a>
+          </div>
+          <h1>Boyer–Moore Pattern Matching</h1>
+          <p class="muted">Dynamic Programming &amp; Space-Time Tradeoffs: Bad-Character and Good-Suffix heuristics compared with brute force.</p>
+          <div class="jump-bar">
+            <a class="jump-link" href="#intro">1. Introduction</a>
+            <a class="jump-link" href="#desc">2. Description</a>
+            <a class="jump-link" href="#examples">3. Examples (3)</a>
+            <a class="jump-link" href="#algo">4. Pseudocode</a>
+            <a class="jump-link" href="#complexity">5. Complexity</a>
+            <a class="jump-link" href="#apps">6. Applications</a>
+            <a class="jump-link" href="#refs">References</a>
+          </div>
+        </section>
+
+        <section class="section-card" id="intro">
+          <div class="section-header"><span class="step-num">1</span><h2 style="margin:0">Introduction</h2></div>
+          <p>
+            String matching finds all occurrences of a pattern <code>P</code> (length <code>m</code>) inside a text <code>T</code> (length <code>n</code>).
+            Brute-force matching compares left-to-right and shifts by just 1 position upon mismatch, taking <code>O(n &middot; m)</code> worst-case time.
+            In 1977, Robert S. Boyer and J Strother Moore showed that by precomputing small lookup tables (a classic <strong>space-time tradeoff</strong>)
+            and comparing characters <strong>right-to-left</strong>, an algorithm can skip large chunks of the text—often inspecting fewer than <code>n</code> characters!
+          </p>
+        </section>
+
+        <section class="section-card" id="desc">
+          <div class="section-header"><span class="step-num">2</span><h2 style="margin:0">Bad-Character &amp; Good-Suffix Heuristics</h2></div>
+          <p>When aligning <code>P</code> at shift <code>s</code>, we scan <code>j</code> from <code>m &minus; 1</code> down to <code>0</code>. Upon a mismatch at <code>P[j] &ne; T[s + j]</code>:</p>
+          <div class="grid-2">
+            <div class="callout" style="margin:0">
+              <strong>1. Bad-Character Heuristic:</strong><br/>
+              Let <code>c = T[s + j]</code> be the mismatched text character. Look up its rightmost occurrence <code>badChar[c]</code> in <code>P</code>.
+              <ul>
+                <li>If <code>c</code> is not in <code>P</code> (<code>badChar[c] = &minus;1</code>), shift past it by <code>j + 1</code>!</li>
+                <li>Otherwise shift by <code>max(1, j &minus; badChar[c])</code> to align that occurrence with <code>T[s + j]</code>.</li>
+              </ul>
+            </div>
+            <div class="callout green" style="margin:0">
+              <strong>2. Good-Suffix Heuristic:</strong><br/>
+              Let <code>t = P[j+1 .. m&minus;1]</code> be the already-matched suffix.
+              <ul>
+                <li>Shift to align another occurrence of <code>t</code> in <code>P</code> preceded by a character <code>&ne; P[j]</code>.</li>
+                <li>If none exists, shift so the longest prefix of <code>P</code> matching a suffix of <code>t</code> aligns.</li>
+              </ul>
+            </div>
+          </div>
+          <p style="margin-top:12px">Boyer–Moore shifts by <strong><code>s += max(1, badCharShift, goodSuffixShift)</code></strong>.</p>
+        </section>
+
+        <section class="section-card" id="examples">
+          <div class="section-header"><span class="step-num">3</span><h2 style="margin:0">Worked Examples (3 Examples)</h2></div>
+
+          <h3>Example 1: Bad-Character Jump (Character Absent in Pattern)</h3>
+          <p><code>T = "HERE IS A SIMPLE EXAMPLE"</code>, <code>P = "EXAMPLE"</code> (<code>m = 7</code>).</p>
+          <ul>
+            <li>Align <code>P</code> at <code>s = 0</code>: compare <code>P[6] = 'E'</code> vs <code>T[6] = 'S'</code>.</li>
+            <li><code>'S'</code> does not appear in <code>"EXAMPLE"</code> (<code>badChar['S'] = &minus;1</code>).</li>
+            <li>Shift immediately by <code>j &minus; (&minus;1) = 6 + 1 = 7</code>! Seven characters skipped in one step.</li>
+          </ul>
+
+          <h3>Example 2: Good-Suffix Heuristic Outperforming Bad-Character</h3>
+          <p><code>T = "CABABA"</code>, <code>P = "ABCBAB"</code> (<code>m = 6</code>).</p>
+          <ul>
+            <li>At <code>s = 0</code>, matched suffix is <code>"AB"</code> (<code>j = 3</code>, mismatch <code>P[3]='B'</code> vs <code>T[3]='A'</code>).</li>
+            <li>Bad-character gives <code>3 &minus; 4 = &minus;1 &rarr; 1</code>, whereas Good-Suffix sees <code>"AB"</code> occurs earlier at index <code>0</code> and shifts cleanly by <strong><code>4</code></strong>.</li>
+          </ul>
+
+          <h3>Example 3: Full Match &amp; Overlapping Shift</h3>
+          <p><code>T = "AABAACAADAABAABA"</code>, <code>P = "AABA"</code> (<code>m = 4</code>).</p>
+          <ul>
+            <li>Match at <code>s = 0</code>! Full-pattern good-suffix table <code>goodSuffix[0] = 3</code> shifts <code>s</code> from <code>0</code> to <code>3</code> (skipping impossible overlaps at 1 and 2).</li>
+            <li>Continues cleanly to detect matches at indices <strong><code>0, 9, 12</code></strong>.</li>
+          </ul>
+        </section>
+
+        <section class="section-card" id="algo">
+          <div class="section-header"><span class="step-num">4</span><h2 style="margin:0">Algorithm — Pseudocode</h2></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>Pseudocode — BoyerMooreSearch(T, P)</span><button class="copy-btn">Copy</button></div>
+<pre><code>ALGORITHM BoyerMooreSearch(T[0..n-1], P[0..m-1]):
+    badChar &lt;- BuildBadCharTable(P)       // O(m + |Sigma|)
+    goodSuffix &lt;- BuildGoodSuffixTable(P) // O(m)
+
+    s &lt;- 0
+    WHILE s &lt;= n - m:
+        j &lt;- m - 1
+        WHILE j &gt;= 0 AND P[j] = T[s + j]:
+            j &lt;- j - 1
+        IF j &lt; 0:
+            REPORT match at s
+            s &lt;- s + goodSuffix[0]
+        ELSE:
+            bcShift &lt;- j - badChar[T[s + j]]
+            gsShift &lt;- goodSuffix[j + 1]
+            s &lt;- s + MAX(1, bcShift, gsShift)</code></pre>
+          </div>
+        </section>
+
+        <section class="section-card" id="complexity">
+          <div class="section-header"><span class="step-num">5</span><h2 style="margin:0">Time &amp; Space Complexity</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Algorithm</th><th>Preprocessing</th><th>Best / Typical Case</th><th>Worst Case</th><th>Extra Space</th></tr></thead>
+              <tbody>
+                <tr><td>Brute Force</td><td><code>O(1)</code></td><td><code>O(n)</code></td><td><code>O(n &middot; m)</code></td><td><code>O(1)</code></td></tr>
+                <tr><td><strong>Boyer–Moore</strong></td><td><code>O(m + |&Sigma;|)</code></td><td><strong><code>O(n / m)</code></strong> (sublinear!)</td><td><code>O(n + m)</code> (with Galil rule; <code>O(nm)</code> without)</td><td><code>O(m + |&Sigma;|)</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section-card" id="apps">
+          <div class="section-header"><span class="step-num">6</span><h2 style="margin:0">Applications</h2></div>
+          <ul>
+            <li><strong>Text Editors &amp; Command-Line Search:</strong> GNU <code>grep</code>, ripgrep, and IDE Ctrl+F search engines.</li>
+            <li><strong>Intrusion Detection Systems (IDS):</strong> Signature scanning in Snort/Suricata network packet inspection.</li>
+            <li><strong>Bioinformatics:</strong> Exact motif lookup in large DNA/protein sequence databases.</li>
+          </ul>
+        </section>
+
+        <section class="section-card" id="refs">
+          <div class="section-header"><span class="step-num">R</span><h2 style="margin:0">References</h2></div>
+          <ul>
+            <li>Boyer, R. S., &amp; Moore, J S. (1977). A Fast String Searching Algorithm. <em>Communications of the ACM</em>, 20(10), 762–772.</li>
+            <li>Levitin, A. (2012). <em>Introduction to the Design and Analysis of Algorithms</em>, Section 7.2: Horspool's &amp; Boyer–Moore Algorithms.</li>
+          </ul>
+        </section>
+
+        <div class="pager">
+          <a href="./skip-lists.html"><span class="pager-label">&larr; Previous</span><span class="pager-title">iii.a Skip Lists</span></a>
+          <a class="next" href="./tsp-branch-and-bound.html"><span class="pager-label">Next &rarr;</span><span class="pager-title">v.a TSP Branch &amp; Bound</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

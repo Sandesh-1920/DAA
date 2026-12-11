@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-page="theory/strassen.html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strassen's Matrix Multiplication (Theory) | DAA Portfolio</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script src="../assets/config.js"></script>
+  <script src="../assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrap">
+      <header class="topbar" id="topbar"></header>
+      <main class="content">
+        <section class="page-hero">
+          <div class="pill-row">
+            <span class="pill">Part A: Theory</span>
+            <span class="pill amber">Topic ii.a</span>
+            <a class="pill green" href="../lab/strassen.html">Open Lab 1a &rarr;</a>
+          </div>
+          <h1>Strassen's Matrix Multiplication</h1>
+          <p class="muted">Classic Algorithm Design Paradigm: Divide-and-Conquer algebraic optimization over conventional O(n&sup3;) multiplication.</p>
+          <div class="jump-bar">
+            <a class="jump-link" href="#intro">1. Introduction</a>
+            <a class="jump-link" href="#desc">2. Description</a>
+            <a class="jump-link" href="#examples">3. Examples (3)</a>
+            <a class="jump-link" href="#algo">4. Pseudocode</a>
+            <a class="jump-link" href="#complexity">5. Complexity</a>
+            <a class="jump-link" href="#apps">6. Applications</a>
+            <a class="jump-link" href="#refs">References</a>
+          </div>
+        </section>
+
+        <section class="section-card" id="intro">
+          <div class="section-header"><span class="step-num">1</span><h2 style="margin:0">Introduction</h2></div>
+          <p>
+            Matrix multiplication is a cornerstone operation in computer graphics, machine learning, and scientific simulation.
+            Given two <code>n &times; n</code> matrices <code>A</code> and <code>B</code>, the classical definition computes each entry
+            <code>C[i][j] = &Sigma; A[i][k]&middot;B[k][j]</code> using <code>n&sup3;</code> scalar multiplications and <code>n&sup2;(n&minus;1)</code> additions.
+          </p>
+          <p>
+            Even a naive divide-and-conquer split into four <code>(n/2) &times; (n/2)</code> quadrants requires <strong>8 recursive multiplications</strong>
+            (<code>T(n) = 8T(n/2) + &Theta;(n&sup2;)</code>), which still resolves to <code>&Theta;(n&sup3;)</code>. In 1969, Volker Strassen proved that
+            clever linear combinations of submatrices reduce the recursive calls from 8 to <strong>7</strong>, breaking the cubic barrier for the first time.
+          </p>
+        </section>
+
+        <section class="section-card" id="desc">
+          <div class="section-header"><span class="step-num">2</span><h2 style="margin:0">Description of Strassen's Technique</h2></div>
+          <p>
+            Assume <code>n</code> is a power of 2 (otherwise pad with zero rows/columns to the next power of 2). Partition <code>A</code>, <code>B</code>, and <code>C</code> into quadrants:
+          </p>
+          <div class="callout">
+            <code>A = [[A11, A12], [A21, A22]]</code>, &nbsp; <code>B = [[B11, B12], [B21, B22]]</code>, &nbsp; <code>C = [[C11, C12], [C21, C22]]</code>
+          </div>
+          <p>Instead of 8 products, Strassen computes <strong>7 intermediate products</strong> <code>M1..M7</code> using 10 submatrix additions/subtractions, then combines them using 8 more additions/subtractions:</p>
+          <div class="grid-2">
+            <div>
+              <h3>7 Recursive Products</h3>
+              <ul>
+                <li><code>M1 = (A11 + A22)(B11 + B22)</code></li>
+                <li><code>M2 = (A21 + A22)B11</code></li>
+                <li><code>M3 = A11(B12 &minus; B22)</code></li>
+                <li><code>M4 = A22(B21 &minus; B11)</code></li>
+                <li><code>M5 = (A11 + A12)B22</code></li>
+                <li><code>M6 = (A21 &minus; A11)(B11 + B12)</code></li>
+                <li><code>M7 = (A12 &minus; A22)(B21 + B22)</code></li>
+              </ul>
+            </div>
+            <div>
+              <h3>4 Result Quadrants</h3>
+              <ul>
+                <li><code>C11 = M1 + M4 &minus; M5 + M7</code></li>
+                <li><code>C12 = M3 + M5</code></li>
+                <li><code>C21 = M2 + M4</code></li>
+                <li><code>C22 = M1 &minus; M2 + M3 + M6</code></li>
+              </ul>
+              <p class="muted" style="font-size:13.5px">
+                Why it works: Expanding <code>M1 + M4 - M5 + M7</code> cancels cross terms <code>A11B22</code>, <code>A22B11</code>, etc., leaving <code>A11B11 + A12B21 = C11</code>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card" id="examples">
+          <div class="section-header"><span class="step-num">3</span><h2 style="margin:0">Worked Examples (3 Examples)</h2></div>
+
+          <h3>Example 1: 2&times;2 Matrix Multiplication</h3>
+          <p>Let <code>A = [[1, 3], [7, 5]]</code> and <code>B = [[6, 8], [4, 2]]</code>.</p>
+          <ul>
+            <li><code>M1 = (1+5)(6+2) = 6 &times; 8 = 48</code></li>
+            <li><code>M2 = (7+5)(6) = 12 &times; 6 = 72</code></li>
+            <li><code>M3 = 1(8&minus;2) = 6</code>, &nbsp; <code>M4 = 5(4&minus;6) = &minus;10</code></li>
+            <li><code>M5 = (1+3)(2) = 8</code>, &nbsp; <code>M6 = (7&minus;1)(6+8) = 84</code>, &nbsp; <code>M7 = (3&minus;5)(4+2) = &minus;12</code></li>
+            <li><code>C11 = 48 + (&minus;10) &minus; 8 + (&minus;12) = 18</code>, &nbsp; <code>C12 = 6 + 8 = 14</code></li>
+            <li><code>C21 = 72 + (&minus;10) = 62</code>, &nbsp; <code>C22 = 48 &minus; 72 + 6 + 84 = 66</code></li>
+            <li>Final <code>C = [[18, 14], [62, 66]]</code> (7 multiplications vs 8 conventional).</li>
+          </ul>
+
+          <h3>Example 2: Diagonal / Identity Property Verification (2&times;2)</h3>
+          <p>Let <code>A = [[4, &minus;2], [5, 9]]</code> and <code>B = I = [[1, 0], [0, 1]]</code>.</p>
+          <ul>
+            <li><code>M1 = (4+9)(1+1) = 26</code>, <code>M2 = 14&times;1 = 14</code>, <code>M3 = 4(0&minus;1) = &minus;4</code>, <code>M4 = 9(0&minus;1) = &minus;9</code></li>
+            <li><code>M5 = 2&times;1 = 2</code>, <code>M6 = 1&times;1 = 1</code>, <code>M7 = (&minus;11)(1) = &minus;11</code></li>
+            <li><code>C = [[26&minus;9&minus;2&minus;11, &minus;4+2], [14&minus;9, 26&minus;14&minus;4+1]] = [[4, &minus;2], [5, 9]] = A</code>.</li>
+          </ul>
+
+          <h3>Example 3: Non-Power-of-2 Padding (3&times;3 Matrix)</h3>
+          <p>To multiply two <code>3&times;3</code> matrices <code>A</code> and <code>B</code>, pad both to <code>4&times;4</code> by appending a 4th row and 4th column of zeros:</p>
+          <ul>
+            <li>Each quadrant becomes <code>2&times;2</code>. Strassen runs recursively at depth 1 (<code>4&times;4 &rarr; 7 &times; 2&times;2</code>) and base-cases or recurses once more.</li>
+            <li>After computing <code>C_4&times;4</code>, extract the top-left <code>3&times;3</code> submatrix; the padded zeros contribute 0 to all valid entries.</li>
+          </ul>
+        </section>
+
+        <section class="section-card" id="algo">
+          <div class="section-header"><span class="step-num">4</span><h2 style="margin:0">Algorithm — Pseudocode</h2></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>Pseudocode — Strassen(A, B, n)</span><button class="copy-btn">Copy</button></div>
+<pre><code>ALGORITHM Strassen(A, B, n):
+    IF n &lt;= threshold:     // Base case (n = 1, or hybrid cutoff e.g. 32)
+        RETURN ConventionalMultiply(A, B, n)
+
+    Partition A into A11, A12, A21, A22 of size (n/2 x n/2)
+    Partition B into B11, B12, B21, B22 of size (n/2 x n/2)
+
+    M1 &lt;- Strassen(A11 + A22, B11 + B22, n/2)
+    M2 &lt;- Strassen(A21 + A22, B11,       n/2)
+    M3 &lt;- Strassen(A11,       B12 - B22, n/2)
+    M4 &lt;- Strassen(A22,       B21 - B11, n/2)
+    M5 &lt;- Strassen(A11 + A12, B22,       n/2)
+    M6 &lt;- Strassen(A21 - A11, B11 + B12, n/2)
+    M7 &lt;- Strassen(A12 - A22, B21 + B22, n/2)
+
+    C11 &lt;- M1 + M4 - M5 + M7
+    C12 &lt;- M3 + M5
+    C21 &lt;- M2 + M4
+    C22 &lt;- M1 - M2 + M3 + M6
+
+    Combine C11, C12, C21, C22 into C
+    RETURN C</code></pre>
+          </div>
+        </section>
+
+        <section class="section-card" id="complexity">
+          <div class="section-header"><span class="step-num">5</span><h2 style="margin:0">Time &amp; Space Complexity Comparison</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th>Conventional</th><th>Strassen's Algorithm</th></tr></thead>
+              <tbody>
+                <tr><td>Recurrence</td><td><code>T(n) = 8T(n/2) + &Theta;(n&sup2;)</code></td><td><code>T(n) = 7T(n/2) + &Theta;(n&sup2;)</code></td></tr>
+                <tr><td>Time Complexity</td><td><code>&Theta;(n&sup3;)</code></td><td><code>&Theta;(n^(log_2 7)) &approx; &Theta;(n^2.8074)</code></td></tr>
+                <tr><td>Auxiliary Space</td><td><code>O(1)</code> extra (beyond output)</td><td><code>O(n&sup2;)</code> for recursive submatrices</td></tr>
+                <tr><td>Practical Crossover</td><td>Faster for small <code>n</code> (cache-friendly)</td><td>Faster for large dense matrices via hybrid threshold</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section-card" id="apps">
+          <div class="section-header"><span class="step-num">6</span><h2 style="margin:0">Applications</h2></div>
+          <ul>
+            <li><strong>High-Performance Linear Algebra (BLAS):</strong> Hybrid Strassen kernels for large dense GEMM operations in supercomputing.</li>
+            <li><strong>Deep Learning &amp; Scientific Computing:</strong> Large-scale tensor contractions and finite-element stiffness matrix products.</li>
+            <li><strong>Graph Algorithms:</strong> All-Pairs Shortest Paths (Seidel's algorithm) and triangle counting reduced to fast matrix multiplication.</li>
+          </ul>
+        </section>
+
+        <section class="section-card" id="refs">
+          <div class="section-header"><span class="step-num">R</span><h2 style="margin:0">References</h2></div>
+          <ul>
+            <li>Strassen, V. (1969). Gaussian Elimination is not Optimal. <em>Numerische Mathematik</em>, 13(4), 354–356.</li>
+            <li>Cormen et al. (2022). <em>Introduction to Algorithms</em> (4th ed.), Section 4.2.</li>
+          </ul>
+        </section>
+
+        <div class="pager">
+          <a href="./master-theorem.html"><span class="pager-label">&larr; Previous</span><span class="pager-title">i. Master Theorem</span></a>
+          <a class="next" href="./combinatorial.html"><span class="pager-label">Next &rarr;</span><span class="pager-title">ii.b Combinatorial Objects</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

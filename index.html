@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-root="./" data-page="index.html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAA Self-Learning Portfolio | Semester III</title>
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script src="./assets/config.js"></script>
+  <script src="./assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrap">
+      <header class="topbar" id="topbar"></header>
+      <main class="content">
+        <section class="page-hero">
+          <div class="pill-row">
+            <span class="pill">Semester III</span>
+            <span class="pill green">Design &amp; Analysis of Algorithms</span>
+            <span class="pill amber">Theory &amp; Lab Portfolio</span>
+          </div>
+          <h1>Self-Learning Portfolio: Design &amp; Analysis of Algorithms</h1>
+          <p class="muted" style="margin-bottom:14px">
+            Student Page: <strong data-profile="rollNoName">RollNo_Name</strong> &middot;
+            <span data-profile="studentName">Student Name</span> &middot;
+            <span data-profile="institute">Department of Computer Science &amp; Engineering</span>
+          </p>
+          <p>
+            This unified portfolio presents both <strong>Part A (Theory)</strong> and <strong>Part B (Algorithms Lab in C++)</strong>
+            self-learning submissions in strict adherence to the course guidelines. Every theory topic includes context,
+            conceptual breakdown, at least 3 worked examples, pseudocode, complexity analysis, applications, and references.
+            Every lab module includes well-commented C++17 source code, dry runs, normal/boundary/special test cases,
+            verified terminal outputs, empirical benchmark tables &amp; graphs, alternative comparisons, and conclusions.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px">
+            <a class="btn btn-primary" href="./theory/index.html">Explore Part A: Theory (7 Topics)</a>
+            <a class="btn" href="./lab/index.html">Explore Part B: Lab (6 C++ Labs)</a>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <div class="section-header">
+            <span class="step-num">&#10003;</span>
+            <h2 style="margin:0">Submission Guidelines Compliance Matrix</h2>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h3>Part A — Theory Flow (Per Sub-Topic)</h3>
+              <ol style="margin:0; padding-left:20px">
+                <li>Introduction &amp; Context of the Topic</li>
+                <li>Detailed Description of the Topic</li>
+                <li>Worked Examples (Minimum 3 per topic)</li>
+                <li>Algorithm / Pseudocode</li>
+                <li>Time &amp; Space Complexity Analysis</li>
+                <li>Real-World Applications &amp; References</li>
+              </ol>
+            </div>
+            <div>
+              <h3>Part B — Lab Flow (Items 1–10 + References)</h3>
+              <ol style="margin:0; padding-left:20px">
+                <li>Introduction &amp; 2. Problem Definition</li>
+                <li>Well-Commented C++ Source Code</li>
+                <li>Dry Run / Execution Trace</li>
+                <li>Test Cases (Normal, Boundary, Special) &amp; 6. Sample I/O</li>
+                <li>Time Complexity Analysis (Best, Average, Worst)</li>
+                <li>Performance Table &amp; Graph + 9. Comparison + 10. Conclusion</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <h2 style="margin:24px 0 12px">Part A: Theory Sub-Pages</h2>
+        <div class="grid-3">
+          <a class="card-link" href="./theory/master-theorem.html">
+            <span class="pill">A.i</span>
+            <h3>Master Theorem</h3>
+            <p>Solving divide-and-conquer recurrences across all three asymptotic cases with 4 worked examples.</p>
+          </a>
+          <a class="card-link" href="./theory/strassen.html">
+            <span class="pill">A.ii.a</span>
+            <h3>Strassen's Matrix Multiplication</h3>
+            <p>7-multiplication algebraic formulation reducing matrix multiplication from O(n&sup3;) to O(n^2.81).</p>
+          </a>
+          <a class="card-link" href="./theory/combinatorial.html">
+            <span class="pill">A.ii.b</span>
+            <h3>Generating Combinatorial Objects</h3>
+            <p>Systematic generation of permutations, combinations, and subsets via backtracking &amp; bitmasks.</p>
+          </a>
+          <a class="card-link" href="./theory/topological-sort.html">
+            <span class="pill">A.ii.c</span>
+            <h3>Topological Sorting (DFS)</h3>
+            <p>Linear ordering of DAG vertices via post-order DFS finishing times and cycle detection.</p>
+          </a>
+          <a class="card-link" href="./theory/skip-lists.html">
+            <span class="pill">A.iii.a</span>
+            <h3>Skip Lists</h3>
+            <p>Probabilistic multi-level linked structure achieving expected O(log n) search, insert, and delete.</p>
+          </a>
+          <a class="card-link" href="./theory/boyer-moore.html">
+            <span class="pill">A.iv.a</span>
+            <h3>Boyer–Moore Pattern Matching</h3>
+            <p>Right-to-left pattern matching powered by Bad-Character and Good-Suffix shift tables.</p>
+          </a>
+          <a class="card-link" href="./theory/tsp-branch-and-bound.html">
+            <span class="pill">A.v.a</span>
+            <h3>TSP via Branch &amp; Bound</h3>
+            <p>State-space tree search with reduced cost matrix lower bounds and non-promising branch pruning.</p>
+          </a>
+        </div>
+
+        <h2 style="margin:28px 0 12px">Part B: Algorithms Lab Sub-Pages (C++17)</h2>
+        <div class="grid-3">
+          <a class="card-link" href="./lab/strassen.html">
+            <span class="pill green">Lab 1a</span>
+            <h3>Strassen vs Conventional</h3>
+            <p>Matrix sizes n = 16..512 benchmarked with padding and threshold optimization.</p>
+          </a>
+          <a class="card-link" href="./lab/combinatorial.html">
+            <span class="pill green">Lab 1b</span>
+            <h3>Combinatorial Objects</h3>
+            <p>Permutations, combinations, and subsets comparing recursive backtracking vs iterative methods.</p>
+          </a>
+          <a class="card-link" href="./lab/topological-sort.html">
+            <span class="pill green">Lab 1c</span>
+            <h3>Topological Sort (DFS)</h3>
+            <p>DFS post-order stack vs Kahn's BFS in-degree algorithm on DAGs up to 100k vertices.</p>
+          </a>
+          <a class="card-link" href="./lab/skip-lists.html">
+            <span class="pill green">Lab 2</span>
+            <h3>Skip Lists vs AVL Tree</h3>
+            <p>Full pointer-level Skip List implementation benchmarked against a balanced AVL tree.</p>
+          </a>
+          <a class="card-link" href="./lab/boyer-moore.html">
+            <span class="pill green">Lab 3</span>
+            <h3>Boyer–Moore vs Brute Force</h3>
+            <p>Bad-character + good-suffix string matcher benchmarked on texts up to 1,000,000 chars.</p>
+          </a>
+          <a class="card-link" href="./lab/tsp-branch-and-bound.html">
+            <span class="pill green">Lab 4</span>
+            <h3>TSP Branch &amp; Bound</h3>
+            <p>Reduced-cost-matrix Branch-and-Bound compared with Brute Force on n = 4..11 cities.</p>
+          </a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-page="lab/topological-sort.html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Topological Sorting using DFS (Lab 1c) | DAA Portfolio</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script src="../assets/config.js"></script>
+  <script src="../assets/charts.js"></script>
+  <script src="../assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrap">
+      <header class="topbar" id="topbar"></header>
+      <main class="content">
+        <section class="page-hero">
+          <div class="pill-row">
+            <span class="pill green">Part B: Lab 1.c</span>
+            <span class="pill">Graph Algorithms</span>
+            <a class="pill amber" href="../theory/topological-sort.html">View Theory &rarr;</a>
+          </div>
+          <h1>Topological Sorting using DFS (vs. Kahn's Algorithm)</h1>
+          <p class="muted">DFS post-order topological ordering with 3-state cycle detection compared against Kahn's BFS in-degree method.</p>
+          <div class="jump-bar">
+            <a class="jump-link" href="#s1">1. Intro</a>
+            <a class="jump-link" href="#s2">2. Problem</a>
+            <a class="jump-link" href="#s3">3. C++ Code</a>
+            <a class="jump-link" href="#s4">4. Dry Run</a>
+            <a class="jump-link" href="#s5">5. Test Cases</a>
+            <a class="jump-link" href="#s6">6. Sample I/O</a>
+            <a class="jump-link" href="#s7">7. Complexity</a>
+            <a class="jump-link" href="#s8">8. Benchmark</a>
+            <a class="jump-link" href="#s9">9. Comparison</a>
+            <a class="jump-link" href="#s10">10. Conclusion</a>
+          </div>
+        </section>
+
+        <section class="section-card" id="s1">
+          <div class="section-header"><span class="step-num">1</span><h2 style="margin:0">Introduction</h2></div>
+          <p>
+            Dependency resolution in compilers, build tools, and task schedulers relies on ordering vertices of a Directed Acyclic Graph (DAG)
+            such that all prerequisites appear before dependent tasks. DFS post-order traversal naturally computes this ordering in linear time while detecting cycles.
+          </p>
+        </section>
+
+        <section class="section-card" id="s2">
+          <div class="section-header"><span class="step-num">2</span><h2 style="margin:0">Problem Definition</h2></div>
+          <p>
+            Given a directed graph <code>G = (V, E)</code> as an adjacency list, compute a valid topological ordering of all <code>V</code> vertices using DFS,
+            or report that a directed cycle exists. Verify every edge <code>(u, v)</code> satisfies <code>pos[u] &lt; pos[v]</code>, and compare performance against Kahn's BFS algorithm.
+          </p>
+        </section>
+
+        <section class="section-card" id="s3">
+          <div class="section-header"><span class="step-num">3</span><h2 style="margin:0">C++ Code (Well-Commented)</h2></div>
+          <p style="margin-bottom:10px">
+            <a class="btn" data-profile-link="codeRepo" data-file="topological_sort_dfs.cpp" href="../cpp/topological_sort_dfs.cpp" target="_blank">Open Source File (topological_sort_dfs.cpp)</a>
+          </p>
+          <div class="code-wrap">
+            <div class="code-bar"><span>cpp/topological_sort_dfs.cpp (C++17)</span><button class="copy-btn">Copy</button></div>
+<pre><code>#include &lt;algorithm&gt;
+#include &lt;chrono&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;random&gt;
+#include &lt;stack&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+// State tracking for DFS cycle detection: 0 = Unvisited, 1 = Visiting, 2 = Visited
+bool dfsUtil(int u, const vector&lt;vector&lt;int&gt;&gt;&amp; adj, vector&lt;int&gt;&amp; state, stack&lt;int&gt;&amp; st) {
+    state[u] = 1; // Mark current node as visiting
+    for (int v : adj[u]) {
+        if (state[v] == 1) return false; // Back-edge detected -&gt; cycle exists!
+        if (state[v] == 0 &amp;&amp; !dfsUtil(v, adj, state, st)) return false;
+    }
+    state[u] = 2; // Finished exploring all descendants
+    st.push(u);   // Push to stack in post-order
+    return true;
+}
+
+// Primary Algorithm: DFS-based Topological Sort
+vector&lt;int&gt; topologicalSortDFS(int V, const vector&lt;vector&lt;int&gt;&gt;&amp; adj, bool&amp; hasCycle) {
+    vector&lt;int&gt; state(V, 0);
+    stack&lt;int&gt; st;
+    hasCycle = false;
+
+    for (int i = 0; i &lt; V; ++i) {
+        if (state[i] == 0 &amp;&amp; !dfsUtil(i, adj, state, st)) {
+            hasCycle = true;
+            return {};
+        }
+    }
+
+    vector&lt;int&gt; order;
+    order.reserve(V);
+    while (!st.empty()) {
+        order.push_back(st.top());
+        st.pop();
+    }
+    return order;
+}
+
+// Alternative Approach: Kahn's Algorithm (BFS using in-degree)
+vector&lt;int&gt; topologicalSortKahn(int V, const vector&lt;vector&lt;int&gt;&gt;&amp; adj, bool&amp; hasCycle) {
+    vector&lt;int&gt; indegree(V, 0);
+    for (int u = 0; u &lt; V; ++u)
+        for (int v : adj[u]) indegree[v]++;
+
+    queue&lt;int&gt; q;
+    for (int i = 0; i &lt; V; ++i)
+        if (indegree[i] == 0) q.push(i);
+
+    vector&lt;int&gt; order;
+    order.reserve(V);
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        order.push_back(u);
+        for (int v : adj[u])
+            if (--indegree[v] == 0) q.push(v);
+    }
+    hasCycle = (static_cast&lt;int&gt;(order.size()) != V);
+    return hasCycle ? vector&lt;int&gt;{} : order;
+}</code></pre>
+          </div>
+        </section>
+
+        <section class="section-card" id="s4">
+          <div class="section-header"><span class="step-num">4</span><h2 style="margin:0">Dry Run / Execution Trace</h2></div>
+          <p>Tracing Test Case 1 (6 vertices, edges <code>5&rarr;2, 5&rarr;0, 4&rarr;0, 4&rarr;1, 2&rarr;3, 3&rarr;1</code>):</p>
+          <ol>
+            <li><code>i=0</code>: no outgoing edges &rarr; <code>push(0)</code>.</li>
+            <li><code>i=1</code>: no outgoing edges &rarr; <code>push(1)</code>.</li>
+            <li><code>i=2</code>: visits <code>3</code> &rarr; sees <code>1</code> visited &rarr; <code>push(3)</code>, then <code>push(2)</code>.</li>
+            <li><code>i=4</code>: sees <code>0, 1</code> visited &rarr; <code>push(4)</code>.</li>
+            <li><code>i=5</code>: sees <code>2, 0</code> visited &rarr; <code>push(5)</code>.</li>
+            <li>Popping stack from top: <strong><code>5 &rarr; 4 &rarr; 2 &rarr; 3 &rarr; 1 &rarr; 0</code></strong>.</li>
+          </ol>
+        </section>
+
+        <section class="section-card" id="s5">
+          <div class="section-header"><span class="step-num">5</span><h2 style="margin:0">Test Cases (Normal, Boundary &amp; Special)</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Category</th><th>Graph Description</th><th>Expected Result</th><th>Actual Result</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>TC1</td><td>Normal</td><td>6-vertex DAG with 6 edges</td><td>Valid topological ordering</td><td><code>5 &rarr; 4 &rarr; 2 &rarr; 3 &rarr; 1 &rarr; 0</code></td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>TC2</td><td>Boundary</td><td>4 disconnected vertices (0 edges)</td><td>All 4 vertices in valid order</td><td><code>3 &rarr; 2 &rarr; 1 &rarr; 0</code></td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>TC3</td><td>Special</td><td>4-vertex graph with cycle <code>1&rarr;2&rarr;3&rarr;1</code></td><td>Cycle detected, empty order</td><td><code>DFS Cycle Detected: YES</code></td><td><span class="badge-pass">PASS</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section-card" id="s6">
+          <div class="section-header"><span class="step-num">6</span><h2 style="margin:0">Sample Input &amp; Output (Verified Terminal Capture)</h2></div>
+          <div class="terminal-screen">=== Topological Sorting (DFS vs Kahn's BFS) ===
+
+[Test Case 1: Normal 6-Vertex DAG]
+DFS Order : 5 -&gt; 4 -&gt; 2 -&gt; 3 -&gt; 1 -&gt; 0
+Kahn Order: 4 -&gt; 5 -&gt; 2 -&gt; 0 -&gt; 3 -&gt; 1
+Valid DAG Order: PASS
+
+[Test Case 2: Boundary - 4 Disconnected Vertices (0 edges)]
+DFS Order : 3 -&gt; 2 -&gt; 1 -&gt; 0
+Valid DAG Order: PASS
+
+[Test Case 3: Special Case - Graph with Cycle 1-&gt;2-&gt;3-&gt;1]
+DFS Cycle Detected : YES (PASS)
+Kahn Cycle Detected: YES (PASS)</div>
+        </section>
+
+        <section class="section-card" id="s7">
+          <div class="section-header"><span class="step-num">7</span><h2 style="margin:0">Time Complexity Analysis</h2></div>
+          <ul>
+            <li><strong>Best / Average / Worst Case:</strong> <strong><code>&Theta;(V + E)</code></strong> for both DFS and Kahn's algorithm on adjacency lists (assuming connected/sparse or dense graphs, each vertex and edge is processed once).</li>
+            <li><strong>Space Complexity:</strong> <code>O(V)</code> for state array, output stack/queue, and DFS call stack.</li>
+          </ul>
+        </section>
+
+        <section class="section-card" id="s8">
+          <div class="section-header"><span class="step-num">8</span><h2 style="margin:0">Performance Observation (Table &amp; Graph)</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Vertices (<code>V</code>)</th><th>Edges (<code>E</code>)</th><th>DFS (ms)</th><th>Kahn's BFS (ms)</th><th>Verified</th></tr></thead>
+              <tbody>
+                <tr><td>1,000</td><td>3,987</td><td>0.041</td><td>0.032</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>5,000</td><td>19,963</td><td>0.323</td><td>0.178</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>10,000</td><td>40,088</td><td>0.660</td><td>0.384</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>25,000</td><td>100,474</td><td>1.029</td><td>0.988</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>50,000</td><td>200,481</td><td>2.118</td><td>1.806</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>100,000</td><td>399,262</td><td>4.155</td><td>3.551</td><td><span class="badge-pass">PASS</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-box">
+            <div class="chart-header">
+              <span class="chart-title">Topological Sort Runtime: DFS vs. Kahn's BFS</span>
+              <button class="btn" onclick="downloadChartPng('topoChart', 'topological-sort-benchmark.png')">Download Graph PNG</button>
+            </div>
+            <canvas id="topoChart" class="chart-canvas"></canvas>
+          </div>
+        </section>
+
+        <section class="section-card" id="s9">
+          <div class="section-header"><span class="step-num">9</span><h2 style="margin:0">Comparison with Alternative Approach (Kahn's BFS)</h2></div>
+          <p>
+            Both algorithms scale linearly in <code>&Theta;(V + E)</code>, processing ~100k vertices and ~400k edges in ~3.5–4.1 ms.
+            <strong>Kahn's BFS</strong> is iterative (immune to stack overflow on deep linear chains of <code>V = 10^6</code>) and easily yields lexicographically smallest orders via a min-heap.
+            <strong>DFS Topological Sort</strong> requires no explicit in-degree computation pass and naturally extends to Kosaraju's Strongly Connected Components and cycle path extraction.
+          </p>
+        </section>
+
+        <section class="section-card" id="s10">
+          <div class="section-header"><span class="step-num">10</span><h2 style="margin:0">Brief Conclusion</h2></div>
+          <p>
+            DFS topological sorting accurately orders DAGs and immediately detects cycles via back-edges, achieving true linear <code>O(V + E)</code> scaling consistent with Kahn's algorithm.
+          </p>
+        </section>
+
+        <section class="section-card" id="refs">
+          <div class="section-header"><span class="step-num">R</span><h2 style="margin:0">References</h2></div>
+          <ul>
+            <li>Cormen et al. (2022). <em>Introduction to Algorithms</em> (4th ed.), Section 20.4.</li>
+            <li>Kahn, A. B. (1962). Topological sorting of large networks. <em>Communications of the ACM</em>, 5(11), 558–562.</li>
+          </ul>
+        </section>
+
+        <div class="pager">
+          <a href="./combinatorial.html"><span class="pager-label">&larr; Previous</span><span class="pager-title">Lab 1.b Combinatorial Objects</span></a>
+          <a class="next" href="./skip-lists.html"><span class="pager-label">Next &rarr;</span><span class="pager-title">Lab 2 Skip Lists</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      window.renderBenchmarkChart("topoChart", {
+        labels: ["1k", "5k", "10k", "25k", "50k", "100k"],
+        xLabel: "Vertices (V, with E ~ 4V)",
+        yLabel: "Runtime (ms)",
+        series: [
+          { name: "DFS Topological Sort", data: [0.041, 0.323, 0.660, 1.029, 2.118, 4.155], color: "#2563eb" },
+          { name: "Kahn's BFS", data: [0.032, 0.178, 0.384, 0.988, 1.806, 3.551], color: "#059669" }
+        ]
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-page="lab/skip-lists.html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skip Lists vs AVL Tree (Lab 2) | DAA Portfolio</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script src="../assets/config.js"></script>
+  <script src="../assets/charts.js"></script>
+  <script src="../assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrap">
+      <header class="topbar" id="topbar"></header>
+      <main class="content">
+        <section class="page-hero">
+          <div class="pill-row">
+            <span class="pill green">Part B: Lab 2</span>
+            <span class="pill">Advanced Data Structures</span>
+            <a class="pill amber" href="../theory/skip-lists.html">View Theory &rarr;</a>
+          </div>
+          <h1>Skip Lists (Insert, Delete, Search) vs. AVL Balanced Search Tree</h1>
+          <p class="muted">Probabilistic multi-level Skip List implementation benchmarked against an explicit AVL Tree across 1,000 to 100,000 operations.</p>
+          <div class="jump-bar">
+            <a class="jump-link" href="#s1">1. Intro</a>
+            <a class="jump-link" href="#s2">2. Problem</a>
+            <a class="jump-link" href="#s3">3. C++ Code</a>
+            <a class="jump-link" href="#s4">4. Dry Run</a>
+            <a class="jump-link" href="#s5">5. Test Cases</a>
+            <a class="jump-link" href="#s6">6. Sample I/O</a>
+            <a class="jump-link" href="#s7">7. Complexity</a>
+            <a class="jump-link" href="#s8">8. Benchmark</a>
+            <a class="jump-link" href="#s9">9. Comparison</a>
+            <a class="jump-link" href="#s10">10. Conclusion</a>
+          </div>
+        </section>
+
+        <section class="section-card" id="s1">
+          <div class="section-header"><span class="step-num">1</span><h2 style="margin:0">Introduction</h2></div>
+          <p>
+            Dynamic ordered sets must support fast <code>insert</code>, <code>delete</code>, and <code>search</code>. Balanced binary search trees (such as AVL and Red-Black trees)
+            enforce strict structural balance via rotations. A <strong>Skip List</strong> achieves the same expected <code>O(log n)</code> efficiency probabilistically
+            by assigning randomized express-lane heights to linked-list nodes, avoiding rotation logic entirely.
+          </p>
+        </section>
+
+        <section class="section-card" id="s2">
+          <div class="section-header"><span class="step-num">2</span><h2 style="margin:0">Problem Definition</h2></div>
+          <p>
+            Implement a dynamic ordered integer set supporting <code>insert(key)</code>, <code>search(key)</code>, and <code>remove(key)</code> using a multi-level Skip List
+            with promotion probability <code>p = 0.5</code>, validate correctness on normal, empty/boundary, and duplicate-key cases, and compare execution time against
+            an explicit height-balanced <strong>AVL Tree</strong>.
+          </p>
+        </section>
+
+        <section class="section-card" id="s3">
+          <div class="section-header"><span class="step-num">3</span><h2 style="margin:0">C++ Code (Well-Commented)</h2></div>
+          <p style="margin-bottom:10px">
+            <a class="btn" data-profile-link="codeRepo" data-file="skip_list.cpp" href="../cpp/skip_list.cpp" target="_blank">Open Source File (skip_list.cpp)</a>
+          </p>
+          <div class="code-wrap">
+            <div class="code-bar"><span>cpp/skip_list.cpp — SkipList &amp; AVLTree (C++17)</span><button class="copy-btn">Copy</button></div>
+<pre><code>// ==================== Skip List Implementation ====================
+class SkipList {
+    struct Node {
+        int key;
+        vector&lt;Node*&gt; forward;
+        Node(int k, int level) : key(k), forward(level + 1, nullptr) {}
+    };
+
+    int maxLevel;
+    float p;
+    int currentLevel;
+    Node* header;
+    mt19937 rng;
+    uniform_real_distribution&lt;float&gt; dist;
+
+    int randomLevel() {
+        int lvl = 0;
+        while (dist(rng) &lt; p &amp;&amp; lvl &lt; maxLevel) lvl++;
+        return lvl;
+    }
+
+public:
+    SkipList(int maxLvl = 16, float prob = 0.5f, unsigned int seed = 42)
+        : maxLevel(maxLvl), p(prob), currentLevel(0), rng(seed), dist(0.0f, 1.0f) {
+        header = new Node(numeric_limits&lt;int&gt;::min(), maxLevel);
+    }
+
+    ~SkipList() {
+        Node* curr = header-&gt;forward[0];
+        delete header;
+        while (curr != nullptr) {
+            Node* nxt = curr-&gt;forward[0];
+            delete curr;
+            curr = nxt;
+        }
+    }
+
+    // Search for a key in expected O(log n)
+    bool search(int key) const {
+        Node* curr = header;
+        for (int i = currentLevel; i &gt;= 0; --i) {
+            while (curr-&gt;forward[i] != nullptr &amp;&amp; curr-&gt;forward[i]-&gt;key &lt; key)
+                curr = curr-&gt;forward[i];
+        }
+        curr = curr-&gt;forward[0];
+        return (curr != nullptr &amp;&amp; curr-&gt;key == key);
+    }
+
+    // Insert a key (ignores duplicate keys)
+    void insert(int key) {
+        vector&lt;Node*&gt; update(maxLevel + 1, nullptr);
+        Node* curr = header;
+        for (int i = currentLevel; i &gt;= 0; --i) {
+            while (curr-&gt;forward[i] != nullptr &amp;&amp; curr-&gt;forward[i]-&gt;key &lt; key)
+                curr = curr-&gt;forward[i];
+            update[i] = curr;
+        }
+        curr = curr-&gt;forward[0];
+        if (curr != nullptr &amp;&amp; curr-&gt;key == key) return;
+
+        int newLvl = randomLevel();
+        if (newLvl &gt; currentLevel) {
+            for (int i = currentLevel + 1; i &lt;= newLvl; ++i) update[i] = header;
+            currentLevel = newLvl;
+        }
+        Node* newNode = new Node(key, newLvl);
+        for (int i = 0; i &lt;= newLvl; ++i) {
+            newNode-&gt;forward[i] = update[i]-&gt;forward[i];
+            update[i]-&gt;forward[i] = newNode;
+        }
+    }
+
+    // Delete a key if present
+    bool remove(int key) {
+        vector&lt;Node*&gt; update(maxLevel + 1, nullptr);
+        Node* curr = header;
+        for (int i = currentLevel; i &gt;= 0; --i) {
+            while (curr-&gt;forward[i] != nullptr &amp;&amp; curr-&gt;forward[i]-&gt;key &lt; key)
+                curr = curr-&gt;forward[i];
+            update[i] = curr;
+        }
+        curr = curr-&gt;forward[0];
+        if (curr == nullptr || curr-&gt;key != key) return false;
+
+        for (int i = 0; i &lt;= currentLevel; ++i) {
+            if (update[i]-&gt;forward[i] != curr) break;
+            update[i]-&gt;forward[i] = curr-&gt;forward[i];
+        }
+        delete curr;
+        while (currentLevel &gt; 0 &amp;&amp; header-&gt;forward[currentLevel] == nullptr)
+            currentLevel--;
+        return true;
+    }
+};</code></pre>
+          </div>
+          <p class="muted" style="font-size:13.5px">Note: Full file <code>cpp/skip_list.cpp</code> also includes the complete <code>AVLTree</code> class used in the benchmark comparison.</p>
+        </section>
+
+        <section class="section-card" id="s4">
+          <div class="section-header"><span class="step-num">4</span><h2 style="margin:0">Dry Run / Execution Trace</h2></div>
+          <p>Tracing Test Case 1 after inserting <code>{3, 6, 7, 9, 12, 19, 17, 26, 21, 25}</code> (with generated levels up to <code>L6</code> at node <code>17</code>):</p>
+          <ol>
+            <li><strong>Search 19:</strong> Starts at <code>L6</code> (sees <code>17 &lt; 19</code>, moves to <code>17</code>), drops down <code>L5..L1</code> (<code>L1</code> next is <code>21 &gt; 19</code>), drops to <code>L0</code> and steps from <code>17 &rarr; 19</code> &rarr; <strong>FOUND</strong>.</li>
+            <li><strong>Delete 19:</strong> Records <code>update[0] = 17</code> and <code>update[1..6] = 17</code>, rewires <code>17-&gt;forward[0] = 21</code>, frees node <code>19</code> &rarr; <strong>DELETED</strong>.</li>
+            <li><strong>Search 19 again:</strong> Reaches <code>17</code> at <code>L0</code>, next node is <code>21 != 19</code> &rarr; <strong>NOT FOUND</strong>.</li>
+          </ol>
+        </section>
+
+        <section class="section-card" id="s5">
+          <div class="section-header"><span class="step-num">5</span><h2 style="margin:0">Test Cases (Normal, Boundary &amp; Special)</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Category</th><th>Operations</th><th>Expected</th><th>Actual</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>TC1</td><td>Normal</td><td>Insert 10 keys, search 19 &amp; 15, delete 19, search 19</td><td>19 FOUND &rarr; 15 NOT FOUND &rarr; 19 DELETED &rarr; NOT FOUND</td><td>Exact match</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>TC2</td><td>Boundary</td><td>Search/delete in empty list; insert &amp; delete single key 42</td><td>Empty ops return NOT FOUND; 42 FOUND then DELETED</td><td>Exact match</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>TC3</td><td>Special</td><td>Reverse-sorted insert <code>{50,40,30,20,10,30,10}</code> with duplicates</td><td>Unique sorted keys; deleting 30 once removes it completely</td><td>Exact match</td><td><span class="badge-pass">PASS</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section-card" id="s6">
+          <div class="section-header"><span class="step-num">6</span><h2 style="margin:0">Sample Input &amp; Output (Verified Terminal Capture)</h2></div>
+          <div class="terminal-screen">=== Skip List vs Balanced Search Tree (AVL) ===
+
+[Test Case 1: Normal Insert, Search, Delete]
+SkipList (levels=7):
+  L6: 17
+  L5: 17
+  L4: 17
+  L3: 17
+  L2: 17
+  L1: 3 -&gt; 7 -&gt; 17 -&gt; 21 -&gt; 26
+  L0: 3 -&gt; 6 -&gt; 7 -&gt; 9 -&gt; 12 -&gt; 17 -&gt; 19 -&gt; 21 -&gt; 25 -&gt; 26
+Search 19: FOUND
+Search 15: NOT FOUND
+Delete 19: DELETED
+Search 19 after delete: NOT FOUND
+
+[Test Case 2: Boundary - Empty Skip List &amp; Single Element]
+Search 10 in empty: NOT FOUND
+Delete 10 in empty: NOT FOUND
+Insert 42 -&gt; Search 42: FOUND
+Delete 42: DELETED
+
+[Test Case 3: Special - Reverse Sorted + Duplicate Keys]
+SkipList (levels=2):
+  L1: 30 -&gt; 50
+  L0: 10 -&gt; 20 -&gt; 30 -&gt; 40 -&gt; 50
+Delete 30 once: DELETED
+Search 30 after single delete (no duplicates stored): NOT FOUND</div>
+        </section>
+
+        <section class="section-card" id="s7">
+          <div class="section-header"><span class="step-num">7</span><h2 style="margin:0">Time Complexity Analysis</h2></div>
+          <ul>
+            <li><strong>Best Case:</strong> <code>O(1)</code> when target is near the head at highest level.</li>
+            <li><strong>Average / Expected Case:</strong> <strong><code>O(log n)</code></strong> for search, insert, and delete (with <code>p = 0.5</code>).</li>
+            <li><strong>Worst Case:</strong> <code>O(n)</code> theoretically if all nodes collapse to level 0, though probability is exponentially negligible for large <code>n</code>.</li>
+          </ul>
+        </section>
+
+        <section class="section-card" id="s8">
+          <div class="section-header"><span class="step-num">8</span><h2 style="margin:0">Performance Observation (Table &amp; Graph)</h2></div>
+          <p class="muted">Workload per <code>n</code>: <code>n</code> random insertions + <code>n</code> searches + <code>n/2</code> deletions.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Elements (<code>n</code>)</th><th>Skip List (ms)</th><th>AVL Tree (ms)</th><th>Verified</th></tr></thead>
+              <tbody>
+                <tr><td>1,000</td><td>0.651</td><td>0.198</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>5,000</td><td>3.643</td><td>1.375</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>10,000</td><td>8.945</td><td>3.193</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>25,000</td><td>23.468</td><td>8.869</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>50,000</td><td>59.070</td><td>21.396</td><td><span class="badge-pass">PASS</span></td></tr>
+                <tr><td>100,000</td><td>170.402</td><td>58.312</td><td><span class="badge-pass">PASS</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-box">
+            <div class="chart-header">
+              <span class="chart-title">Mixed Workload (Insert + Search + Delete): Skip List vs. AVL Tree</span>
+              <button class="btn" onclick="downloadChartPng('skipChart', 'skip-list-benchmark.png')">Download Graph PNG</button>
+            </div>
+            <canvas id="skipChart" class="chart-canvas"></canvas>
+          </div>
+        </section>
+
+        <section class="section-card" id="s9">
+          <div class="section-header"><span class="step-num">9</span><h2 style="margin:0">Comparison with Balanced Search Tree (AVL)</h2></div>
+          <p>
+            Both structures scale as <code>O(n log n)</code> total time for <code>n</code> operations. In our single-threaded benchmark, the <strong>AVL Tree</strong> runs ~2.8&times; faster
+            (<code>58.3 ms</code> vs <code>170.4 ms</code> at <code>n=100,000</code>) because each AVL node has a fixed compact struct (key, height, left, right), whereas each Skip List node
+            performs a secondary heap allocation for <code>std::vector&lt;Node*&gt; forward</code> and invokes PRNG calls. However, Skip Lists shine in <strong>lock-free concurrent workloads</strong>
+            and ordered range scans (<code>L0</code> is a flat sorted linked list).
+          </p>
+        </section>
+
+        <section class="section-card" id="s10">
+          <div class="section-header"><span class="step-num">10</span><h2 style="margin:0">Brief Conclusion</h2></div>
+          <p>
+            The Skip List achieves logarithmic scaling with drastically simpler pointer manipulation than AVL rotations, making it ideal when implementation simplicity,
+            fast range iteration, or concurrent lock-free updates outweigh raw single-threaded constant factors.
+          </p>
+        </section>
+
+        <section class="section-card" id="refs">
+          <div class="section-header"><span class="step-num">R</span><h2 style="margin:0">References</h2></div>
+          <ul>
+            <li>Pugh, W. (1990). Skip Lists: A Probabilistic Alternative to Balanced Trees. <em>Communications of the ACM</em>, 33(6), 668–676.</li>
+            <li>Adelson-Velsky, G., &amp; Landis, E. (1962). An algorithm for the organization of information (AVL Trees).</li>
+          </ul>
+        </section>
+
+        <div class="pager">
+          <a href="./topological-sort.html"><span class="pager-label">&larr; Previous</span><span class="pager-title">Lab 1.c Topological Sort</span></a>
+          <a class="next" href="./boyer-moore.html"><span class="pager-label">Next &rarr;</span><span class="pager-title">Lab 3 Boyer–Moore</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      window.renderBenchmarkChart("skipChart", {
+        labels: ["1k", "5k", "10k", "25k", "50k", "100k"],
+        xLabel: "Number of Elements (n)",
+        yLabel: "Total Time (ms)",
+        series: [
+          { name: "Skip List", data: [0.651, 3.643, 8.945, 23.468, 59.070, 170.402], color: "#2563eb" },
+          { name: "AVL Tree", data: [0.198, 1.375, 3.193, 8.869, 21.396, 58.312], color: "#059669" }
+        ]
+      });
+    });
+  </script>
+</body>
+</html>

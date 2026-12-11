@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-page="theory/master-theorem.html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Theorem (Theory) | DAA Portfolio</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script src="../assets/config.js"></script>
+  <script src="../assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrap">
+      <header class="topbar" id="topbar"></header>
+      <main class="content">
+        <section class="page-hero">
+          <div class="pill-row">
+            <span class="pill">Part A: Theory</span>
+            <span class="pill amber">Topic i</span>
+          </div>
+          <h1>Master Theorem</h1>
+          <p class="muted">Solving recurrence relations of divide-and-conquer algorithms and analyzing their asymptotic efficiency.</p>
+          <div class="jump-bar">
+            <a class="jump-link" href="#intro">1. Introduction</a>
+            <a class="jump-link" href="#desc">2. Description</a>
+            <a class="jump-link" href="#examples">3. Examples (4)</a>
+            <a class="jump-link" href="#algo">4. Procedure</a>
+            <a class="jump-link" href="#complexity">5. Complexity</a>
+            <a class="jump-link" href="#apps">6. Applications</a>
+            <a class="jump-link" href="#refs">References</a>
+          </div>
+        </section>
+
+        <section class="section-card" id="intro">
+          <div class="section-header"><span class="step-num">1</span><h2 style="margin:0">Introduction</h2></div>
+          <p>
+            Divide-and-conquer algorithms solve a problem of size <code>n</code> by dividing it into <code>a</code> smaller subproblems
+            of size <code>n/b</code>, solving them recursively, and combining their solutions in <code>f(n)</code> time.
+            Their running time is naturally expressed as a recurrence relation:
+          </p>
+          <div class="callout">
+            <strong>Standard Recurrence Form:</strong> <code>T(n) = a &middot; T(n / b) + f(n)</code>, where <code>a &ge; 1</code>, <code>b &gt; 1</code>, and <code>f(n)</code> is asymptotically positive.
+          </div>
+          <p>
+            Expanding recursion trees or using mathematical induction for every new algorithm can be tedious and error-prone.
+            The <strong>Master Theorem</strong> (popularized by Bentley, Haken, and Saxe, and formalized in CLRS) provides an immediate
+            asymptotic cookbook solution by comparing the recursive branching work <code>n^(log_b a)</code> against the non-recursive divide/combine cost <code>f(n)</code>.
+          </p>
+        </section>
+
+        <section class="section-card" id="desc">
+          <div class="section-header"><span class="step-num">2</span><h2 style="margin:0">Description of the Master Theorem</h2></div>
+          <p>
+            Let <code>c_crit = log_b(a)</code>. In the recursion tree, the number of leaves is <code>n^(c_crit)</code>, so the work at the leaf level is
+            <code>&Theta;(n^(log_b a))</code>, while the root performs <code>f(n)</code> work. The theorem has three mutually exclusive cases:
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Case</th><th>Condition Comparing <code>f(n)</code> and <code>n^(log_b a)</code></th><th>Asymptotic Bound <code>T(n)</code></th><th>Intuition</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Case 1 (Leaf-Heavy)</strong></td>
+                  <td><code>f(n) = O(n^(log_b a - &epsilon;))</code> for some constant <code>&epsilon; &gt; 0</code></td>
+                  <td><code>T(n) = &Theta;(n^(log_b a))</code></td>
+                  <td>Work grows geometrically toward the leaves; leaves dominate total cost.</td>
+                </tr>
+                <tr>
+                  <td><strong>Case 2 (Balanced)</strong></td>
+                  <td><code>f(n) = &Theta;(n^(log_b a) &middot; log^k n)</code> for <code>k &ge; 0</code></td>
+                  <td><code>T(n) = &Theta;(n^(log_b a) &middot; log^(k+1) n)</code></td>
+                  <td>All levels of the recursion tree contribute roughly equal work; multiply by tree height <code>log n</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Case 3 (Root-Heavy)</strong></td>
+                  <td><code>f(n) = &Omega;(n^(log_b a + &epsilon;))</code> for <code>&epsilon; &gt; 0</code>, AND regularity condition <code>a&middot;f(n/b) &le; c&middot;f(n)</code> for <code>c &lt; 1</code> and large <code>n</code></td>
+                  <td><code>T(n) = &Theta;(f(n))</code></td>
+                  <td>Work shrinks geometrically down the tree; root cost <code>f(n)</code> dominates.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout amber">
+            <strong>Gap Warning:</strong> The Master Theorem does not apply if <code>f(n)</code> falls in the polynomial gap between Case 1 and Case 2
+            (e.g., <code>T(n) = 2T(n/2) + n / log n</code>) or if <code>a</code> is not constant.
+          </div>
+        </section>
+
+        <section class="section-card" id="examples">
+          <div class="section-header"><span class="step-num">3</span><h2 style="margin:0">Worked Examples (4 Cases)</h2></div>
+
+          <h3>Example 1: Binary Search (Case 2, k = 0)</h3>
+          <p>Recurrence: <code>T(n) = 1 &middot; T(n/2) + &Theta;(1)</code></p>
+          <ul>
+            <li>Parameters: <code>a = 1</code>, <code>b = 2</code>, <code>f(n) = 1</code>.</li>
+            <li>Critical exponent: <code>n^(log_2 1) = n^0 = 1</code>.</li>
+            <li>Compare: <code>f(n) = &Theta;(n^0 &middot; log^0 n)</code> &rarr; <strong>Case 2</strong> with <code>k = 0</code>.</li>
+            <li>Result: <strong><code>T(n) = &Theta;(log n)</code></strong>.</li>
+          </ul>
+
+          <h3>Example 2: Merge Sort (Case 2, k = 0)</h3>
+          <p>Recurrence: <code>T(n) = 2 &middot; T(n/2) + &Theta;(n)</code></p>
+          <ul>
+            <li>Parameters: <code>a = 2</code>, <code>b = 2</code>, <code>f(n) = n</code>.</li>
+            <li>Critical exponent: <code>n^(log_2 2) = n^1 = n</code>.</li>
+            <li>Compare: <code>f(n) = &Theta;(n^1 &middot; log^0 n)</code> &rarr; <strong>Case 2</strong> with <code>k = 0</code>.</li>
+            <li>Result: <strong><code>T(n) = &Theta;(n log n)</code></strong>.</li>
+          </ul>
+
+          <h3>Example 3: Strassen's Matrix Multiplication (Case 1)</h3>
+          <p>Recurrence: <code>T(n) = 7 &middot; T(n/2) + &Theta;(n&sup2;)</code></p>
+          <ul>
+            <li>Parameters: <code>a = 7</code>, <code>b = 2</code>, <code>f(n) = n&sup2;</code>.</li>
+            <li>Critical exponent: <code>n^(log_2 7) &approx; n^(2.8074)</code>.</li>
+            <li>Compare: <code>f(n) = n&sup2; = O(n^(2.8074 - &epsilon;))</code> with <code>&epsilon; &approx; 0.8</code> &rarr; <strong>Case 1</strong>.</li>
+            <li>Result: <strong><code>T(n) = &Theta;(n^(log_2 7)) &approx; &Theta;(n^2.81)</code></strong>.</li>
+          </ul>
+
+          <h3>Example 4: Root-Dominated Divide &amp; Conquer (Case 3)</h3>
+          <p>Recurrence: <code>T(n) = 3 &middot; T(n/4) + n log n</code></p>
+          <ul>
+            <li>Parameters: <code>a = 3</code>, <code>b = 4</code>, <code>f(n) = n log n</code>.</li>
+            <li>Critical exponent: <code>n^(log_4 3) &approx; n^(0.7925)</code>.</li>
+            <li>Compare: <code>n log n = &Omega;(n^(0.7925 + &epsilon;))</code> for <code>&epsilon; = 0.2</code>.</li>
+            <li>Regularity check: <code>3 &middot; (n/4) log(n/4) &le; (3/4) n log n</code>, so <code>c = 3/4 &lt; 1</code> holds!</li>
+            <li>Result: <strong><code>T(n) = &Theta;(n log n)</code></strong> (Case 3).</li>
+          </ul>
+        </section>
+
+        <section class="section-card" id="algo">
+          <div class="section-header"><span class="step-num">4</span><h2 style="margin:0">Decision Procedure (Pseudocode)</h2></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>Pseudocode — MasterTheoremSolve(a, b, f)</span><button class="copy-btn">Copy</button></div>
+<pre><code>ALGORITHM MasterTheoremSolve(a, b, f(n)):
+    // Given T(n) = a * T(n / b) + f(n), with a >= 1, b > 1
+    c_crit &lt;- log_b(a)
+    leafWork &lt;- n^(c_crit)
+
+    IF f(n) is polynomially smaller than leafWork (f(n) = O(n^(c_crit - eps))):
+        RETURN Theta(n^(c_crit))                    // Case 1
+
+    ELSE IF f(n) = Theta(n^(c_crit) * (log n)^k) for k >= 0:
+        RETURN Theta(n^(c_crit) * (log n)^(k + 1))  // Case 2
+
+    ELSE IF f(n) is polynomially larger than leafWork (f(n) = Omega(n^(c_crit + eps))):
+        IF regularity condition a * f(n / b) &lt;= c * f(n) holds for some c &lt; 1:
+            RETURN Theta(f(n))                      // Case 3
+        ELSE:
+            RETURN "Master Theorem Inapplicable (Regularity Fails)"
+
+    ELSE:
+        RETURN "Master Theorem Inapplicable (Falls in Gap -> Use Akra-Bazzi)"</code></pre>
+          </div>
+        </section>
+
+        <section class="section-card" id="complexity">
+          <div class="section-header"><span class="step-num">5</span><h2 style="margin:0">Complexity Analysis of Applying the Theorem</h2></div>
+          <p>
+            Evaluating the Master Theorem analytically takes <strong><code>O(1)</code></strong> symbolic steps: computing <code>log_b(a)</code>,
+            comparing polynomial exponents of <code>n</code>, and verifying the regularity inequality when Case 3 applies.
+            Unlike drawing a recursion tree of depth <code>&Theta;(log_b n)</code>, it delivers tight <code>&Theta;</code> bounds directly.
+          </p>
+        </section>
+
+        <section class="section-card" id="apps">
+          <div class="section-header"><span class="step-num">6</span><h2 style="margin:0">Applications</h2></div>
+          <ul>
+            <li><strong>Sorting &amp; Searching:</strong> Merge Sort <code>&Theta;(n log n)</code>, Binary Search <code>&Theta;(log n)</code>, and Quickhull/Closest-Pair of Points.</li>
+            <li><strong>Fast Arithmetic:</strong> Karatsuba integer multiplication <code>T(n) = 3T(n/2) + &Theta;(n) &rarr; &Theta;(n^1.585)</code>.</li>
+            <li><strong>Linear Algebra &amp; DSP:</strong> Strassen's matrix multiplication <code>&Theta;(n^2.81)</code> and Cooley–Tukey FFT <code>T(n) = 2T(n/2) + &Theta;(n) &rarr; &Theta;(n log n)</code>.</li>
+            <li><strong>Algorithm Design Trade-offs:</strong> Guides engineers on whether reducing subproblem count <code>a</code> or combine overhead <code>f(n)</code> yields asymptotic speedup.</li>
+          </ul>
+        </section>
+
+        <section class="section-card" id="refs">
+          <div class="section-header"><span class="step-num">R</span><h2 style="margin:0">References</h2></div>
+          <ul>
+            <li>Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <em>Introduction to Algorithms</em> (4th ed.), Chapter 4: Divide-and-Conquer. MIT Press.</li>
+            <li>Levitin, A. (2012). <em>Introduction to the Design and Analysis of Algorithms</em> (3rd ed.), Appendix B. Pearson.</li>
+            <li>MIT OpenCourseWare 6.006 — Recurrences &amp; The Master Method Lecture Notes.</li>
+          </ul>
+        </section>
+
+        <div class="pager">
+          <a href="./index.html"><span class="pager-label">&larr; Back</span><span class="pager-title">Part A: Theory Hub</span></a>
+          <a class="next" href="./strassen.html"><span class="pager-label">Next &rarr;</span><span class="pager-title">ii.a Strassen's Matrix Multiplication</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

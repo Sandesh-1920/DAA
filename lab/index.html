@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-page="lab/index.html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Part B: Algorithms Lab Hub | DAA Portfolio</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script src="../assets/config.js"></script>
+  <script src="../assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrap">
+      <header class="topbar" id="topbar"></header>
+      <main class="content">
+        <section class="page-hero">
+          <div class="pill-row">
+            <span class="pill green">Part B: Algorithms Lab</span>
+            <span class="pill">C++17 (g++ 15.2.0 -O2)</span>
+          </div>
+          <h1>Part B: Algorithms Lab Implementations &amp; Benchmarks</h1>
+          <p>
+            Purpose: Independent implementation, validation with normal/boundary/special test cases, execution tracing,
+            asymptotic analysis, and empirical performance comparison against alternative approaches.
+            Every lab module strictly follows items <strong>1 to 10 + References</strong> in the exact prescribed order.
+          </p>
+        </section>
+
+        <div class="grid-2">
+          <a class="card-link" href="./strassen.html">
+            <span class="pill green">Lab 1.a</span>
+            <h3>Strassen's Matrix Multiplication</h3>
+            <p>Compared against Conventional O(n&sup3;) multiplication across n = 16 to 512 with non-power-of-2 padding.</p>
+          </a>
+          <a class="card-link" href="./combinatorial.html">
+            <span class="pill green">Lab 1.b</span>
+            <h3>Generating Combinatorial Objects</h3>
+            <p>Permutations, combinations, and subsets; recursive backtracking compared against iterative bitmask &amp; lexicographic methods.</p>
+          </a>
+          <a class="card-link" href="./topological-sort.html">
+            <span class="pill green">Lab 1.c</span>
+            <h3>Topological Sorting using DFS</h3>
+            <p>DFS post-order stack with cycle detection compared against Kahn's BFS algorithm up to V = 100,000.</p>
+          </a>
+          <a class="card-link" href="./skip-lists.html">
+            <span class="pill green">Lab 2</span>
+            <h3>Skip Lists (Insert, Delete, Search)</h3>
+            <p>Randomized multi-level Skip List benchmarked against a balanced AVL Search Tree up to n = 100,000.</p>
+          </a>
+          <a class="card-link" href="./boyer-moore.html">
+            <span class="pill green">Lab 3</span>
+            <h3>Boyer–Moore Pattern Matching</h3>
+            <p>Bad-Character and Good-Suffix heuristics benchmarked against Brute Force up to 1,000,000 characters.</p>
+          </a>
+          <a class="card-link" href="./tsp-branch-and-bound.html">
+            <span class="pill green">Lab 4</span>
+            <h3>Traveling Salesperson Problem (Branch &amp; Bound)</h3>
+            <p>Reduced cost matrix Branch-and-Bound compared with Brute Force permutation search on n = 4 to 11 cities.</p>
+          </a>
+        </div>
+
+        <div class="pager">
+          <a href="../theory/tsp-branch-and-bound.html"><span class="pager-label">&larr; Previous</span><span class="pager-title">Part A: v.a TSP Theory</span></a>
+          <a class="next" href="./strassen.html"><span class="pager-label">Start Part B &rarr;</span><span class="pager-title">Lab 1.a Strassen's Matrix</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
