@@ -3,80 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generating Combinatorial Objects (Lab 1b) | DAA Portfolio</title>
+  <title>Combinatorial Objects (Lab 1b) | Sandesh Pawar (621)</title>
   <link rel="stylesheet" href="../assets/styles.css" />
-  <script src="../assets/config.js"></script>
   <script src="../assets/charts.js"></script>
   <script src="../assets/app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar"></aside>
-    <div class="main-wrap">
-      <header class="topbar" id="topbar"></header>
-      <main class="content">
-        <section class="page-hero">
-          <div class="pill-row">
-            <span class="pill green">Part B: Lab 1.b</span>
-            <span class="pill">Classic Paradigms</span>
-            <a class="pill amber" href="../theory/combinatorial.html">View Theory &rarr;</a>
-          </div>
-          <h1>Generating Combinatorial Objects (Permutations, Combinations, Subsets)</h1>
-          <p class="muted">C++17 implementation and empirical comparison between recursive backtracking and iterative bitmask/lexicographic generation.</p>
-          <div class="jump-bar">
-            <a class="jump-link" href="#s1">1. Intro</a>
-            <a class="jump-link" href="#s2">2. Problem</a>
-            <a class="jump-link" href="#s3">3. C++ Code</a>
-            <a class="jump-link" href="#s4">4. Dry Run</a>
-            <a class="jump-link" href="#s5">5. Test Cases</a>
-            <a class="jump-link" href="#s6">6. Sample I/O</a>
-            <a class="jump-link" href="#s7">7. Complexity</a>
-            <a class="jump-link" href="#s8">8. Benchmark</a>
-            <a class="jump-link" href="#s9">9. Comparison</a>
-            <a class="jump-link" href="#s10">10. Conclusion</a>
-          </div>
-        </section>
+  <header class="site-header" id="siteHeader"></header>
+  <main class="page-container">
+    <section class="hero-banner">
+      <div class="eyebrow-row">
+        <span class="tag teal">Part B: Lab 1.b</span>
+        <span class="tag">Classic Paradigms</span>
+        <a class="tag indigo" href="../theory/combinatorial.html">View Theory &rarr;</a>
+      </div>
+      <h1>Generating Combinatorial Objects (Permutations, Combinations, Subsets)</h1>
+      <p class="muted">Backtracking vs. iterative bitmask and lexicographic permutation benchmarks in C++17.</p>
+      <div class="toc-pills">
+        <a href="#s1">1. Intro</a><a href="#s2">2. Problem</a><a href="#s3">3. C++ Code</a>
+        <a href="#s4">4. Dry Run</a><a href="#s5">5. Test Cases</a><a href="#s6">6. Sample I/O</a>
+        <a href="#s7">7. Complexity</a><a href="#s8">8. Benchmark</a><a href="#s9">9. Comparison</a><a href="#s10">10. Conclusion</a>
+      </div>
+    </section>
 
-        <section class="section-card" id="s1">
-          <div class="section-header"><span class="step-num">1</span><h2 style="margin:0">Introduction</h2></div>
-          <p>
-            Combinatorial object generation is essential for exhaustive search, test-case synthesis, and discrete optimization.
-            Here we implement generators for all three canonical objects—permutations, <code>k</code>-combinations, and power-set subsets—and
-            compare recursive backtracking with iterative generation strategies.
-          </p>
-        </section>
+    <section class="panel" id="s1">
+      <div class="panel-head"><span class="num-badge">1</span><h2 style="margin:0">Introduction</h2></div>
+      <p>Generating permutations, combinations, and subsets is essential for exhaustive search, subset-sum problems, and combinatorial software testing.</p>
+    </section>
 
-        <section class="section-card" id="s2">
-          <div class="section-header"><span class="step-num">2</span><h2 style="margin:0">Problem Definition</h2></div>
-          <p>
-            Given an array <code>A</code> of <code>n</code> distinct integers and an integer <code>k &ge; 0</code>, systematically generate:
-            (1) all <code>n!</code> permutations, (2) all <code>C(n, k)</code> combinations of size <code>k</code>, and (3) all <code>2^n</code> subsets,
-            handling boundary inputs such as empty arrays and <code>k &gt; n</code>, and benchmarking growth across varying <code>n</code>.
-          </p>
-        </section>
+    <section class="panel" id="s2">
+      <div class="panel-head"><span class="num-badge">2</span><h2 style="margin:0">Problem Definition</h2></div>
+      <p>Given an integer array of size <code>n</code> and parameter <code>k &ge; 0</code>, generate all <code>n!</code> permutations, <code>C(n, k)</code> combinations, and <code>2^n</code> subsets, validating boundary inputs (<code>n=0</code>, <code>k&gt;n</code>) and comparing recursive vs. iterative timing.</p>
+    </section>
 
-        <section class="section-card" id="s3">
-          <div class="section-header"><span class="step-num">3</span><h2 style="margin:0">C++ Code (Well-Commented)</h2></div>
-          <p style="margin-bottom:10px">
-            <a class="btn" data-profile-link="codeRepo" data-file="combinatorial_objects.cpp" href="../cpp/combinatorial_objects.cpp" target="_blank">Open Source File (combinatorial_objects.cpp)</a>
-          </p>
-          <div class="code-wrap">
-            <div class="code-bar"><span>cpp/combinatorial_objects.cpp (C++17)</span><button class="copy-btn">Copy</button></div>
-<pre><code>#include &lt;algorithm&gt;
-#include &lt;chrono&gt;
-#include &lt;iomanip&gt;
-#include &lt;iostream&gt;
-#include &lt;string&gt;
-#include &lt;vector&gt;
-
-using namespace std;
-
-// 1. Generate all permutations using backtracking (swap method)
-void generatePermutationsBT(vector&lt;int&gt;&amp; arr, int idx, vector&lt;vector&lt;int&gt;&gt;&amp; out) {
-    if (idx == static_cast&lt;int&gt;(arr.size())) {
-        out.push_back(arr);
-        return;
-    }
+    <section class="panel" id="s3">
+      <div class="panel-head"><span class="num-badge">3</span><h2 style="margin:0">C++ Code (Well-Commented)</h2></div>
+      <p style="margin-bottom:10px"><a class="action-btn" href="../cpp/combinatorial_objects.cpp" target="_blank">View Source: cpp/combinatorial_objects.cpp</a></p>
+      <div class="code-box">
+        <div class="code-top"><span>cpp/combinatorial_objects.cpp (C++17)</span><button class="copy-btn">Copy</button></div>
+<pre><code>void generatePermutationsBT(vector&lt;int&gt;&amp; arr, int idx, vector&lt;vector&lt;int&gt;&gt;&amp; out) {
+    if (idx == static_cast&lt;int&gt;(arr.size())) { out.push_back(arr); return; }
     for (int i = idx; i &lt; static_cast&lt;int&gt;(arr.size()); ++i) {
         swap(arr[idx], arr[i]);
         generatePermutationsBT(arr, idx + 1, out);
@@ -84,22 +50,9 @@ void generatePermutationsBT(vector&lt;int&gt;&amp; arr, int idx, vector&lt;vecto
     }
 }
 
-// Iterative lexicographic permutation generator (alternative approach)
-void generatePermutationsIter(vector&lt;int&gt; arr, vector&lt;vector&lt;int&gt;&gt;&amp; out) {
-    sort(arr.begin(), arr.end());
-    do {
-        out.push_back(arr);
-    } while (next_permutation(arr.begin(), arr.end()));
-}
-
-// 2. Generate all combinations C(n, k) using backtracking
 void generateCombinationsBT(const vector&lt;int&gt;&amp; arr, int k, int start,
                             vector&lt;int&gt;&amp; current, vector&lt;vector&lt;int&gt;&gt;&amp; out) {
-    if (static_cast&lt;int&gt;(current.size()) == k) {
-        out.push_back(current);
-        return;
-    }
-    // Prune when remaining elements are fewer than needed
+    if (static_cast&lt;int&gt;(current.size()) == k) { out.push_back(current); return; }
     for (int i = start; i &lt;= static_cast&lt;int&gt;(arr.size()) - (k - static_cast&lt;int&gt;(current.size())); ++i) {
         current.push_back(arr[i]);
         generateCombinationsBT(arr, k, i + 1, current, out);
@@ -107,62 +60,38 @@ void generateCombinationsBT(const vector&lt;int&gt;&amp; arr, int k, int start,
     }
 }
 
-// 3a. Generate all subsets (power set) using recursive include/exclude backtracking
-void generateSubsetsBT(const vector&lt;int&gt;&amp; arr, int idx,
-                       vector&lt;int&gt;&amp; current, vector&lt;vector&lt;int&gt;&gt;&amp; out) {
-    if (idx == static_cast&lt;int&gt;(arr.size())) {
-        out.push_back(current);
-        return;
-    }
-    generateSubsetsBT(arr, idx + 1, current, out); // Exclude
-    current.push_back(arr[idx]);
-    generateSubsetsBT(arr, idx + 1, current, out); // Include
-    current.pop_back();
-}
-
-// 3b. Generate all subsets using iterative bitmasking (alternative approach)
-void generateSubsetsBitmask(const vector&lt;int&gt;&amp; arr, vector&lt;vector&lt;int&gt;&gt;&amp; out) {
-    int n = static_cast&lt;int&gt;(arr.size());
-    int total = 1 &lt;&lt; n;
-    for (int mask = 0; mask &lt; total; ++mask) {
-        vector&lt;int&gt; subset;
-        for (int i = 0; i &lt; n; ++i) {
-            if (mask &amp; (1 &lt;&lt; i)) subset.push_back(arr[i]);
-        }
-        out.push_back(move(subset));
-    }
+void generateSubsetsBT(const vector&lt;int&gt;&amp; arr, int idx, vector&lt;int&gt;&amp; cur, vector&lt;vector&lt;int&gt;&gt;&amp; out) {
+    if (idx == static_cast&lt;int&gt;(arr.size())) { out.push_back(cur); return; }
+    generateSubsetsBT(arr, idx + 1, cur, out);
+    cur.push_back(arr[idx]);
+    generateSubsetsBT(arr, idx + 1, cur, out);
+    cur.pop_back();
 }</code></pre>
-          </div>
-        </section>
+      </div>
+    </section>
 
-        <section class="section-card" id="s4">
-          <div class="section-header"><span class="step-num">4</span><h2 style="margin:0">Dry Run / Execution Trace</h2></div>
-          <p>Tracing <code>generateCombinationsBT({1, 2, 3}, k=2)</code>:</p>
-          <ol>
-            <li><code>start=0, cur=[]</code>: loop <code>i=0..1</code> (<code>i=2</code> pruned because <code>3 - 2 = 1</code>).</li>
-            <li>Pick <code>1</code> &rarr; <code>cur=[1], start=1</code>: picks <code>2</code> &rarr; outputs <code>{1,2}</code>; backtracks, picks <code>3</code> &rarr; outputs <code>{1,3}</code>.</li>
-            <li>Backtrack to <code>cur=[]</code>, pick <code>2</code> &rarr; <code>cur=[2], start=2</code>: picks <code>3</code> &rarr; outputs <code>{2,3}</code>.</li>
-            <li>Total combinations produced: <strong>3</strong> (<code>{1,2}, {1,3}, {2,3}</code>).</li>
-          </ol>
-        </section>
+    <section class="panel" id="s4">
+      <div class="panel-head"><span class="num-badge">4</span><h2 style="margin:0">Dry Run / Execution Trace</h2></div>
+      <p>For <code>C(3, 2)</code> on <code>{1,2,3}</code>: pick <code>1</code> &rarr; pick <code>2</code> (emit <code>{1,2}</code>), backtrack &rarr; pick <code>3</code> (emit <code>{1,3}</code>); backtrack to root, pick <code>2</code> &rarr; pick <code>3</code> (emit <code>{2,3}</code>).</p>
+    </section>
 
-        <section class="section-card" id="s5">
-          <div class="section-header"><span class="step-num">5</span><h2 style="margin:0">Test Cases (Normal, Boundary &amp; Special)</h2></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>ID</th><th>Category</th><th>Input</th><th>Expected Counts</th><th>Actual Counts</th><th>Status</th></tr></thead>
-              <tbody>
-                <tr><td>TC1</td><td>Normal</td><td><code>{1, 2, 3}, k = 2</code></td><td>Perms: 6, Combs: 3, Subsets: 8</td><td>Perms: 6, Combs: 3, Subsets: 8</td><td><span class="badge-pass">PASS</span></td></tr>
-                <tr><td>TC2</td><td>Boundary</td><td>Empty set <code>{}, k = 0</code></td><td>Perms: 1 (<code>{}</code>), Combs: 1, Subsets: 1</td><td>Perms: 1, Combs: 1, Subsets: 1</td><td><span class="badge-pass">PASS</span></td></tr>
-                <tr><td>TC3</td><td>Special</td><td>Single element <code>{42}</code> with <code>k = 1</code> and <code>k = 2 (k &gt; n)</code></td><td>Perms: 1, C(1,1): 1, C(1,2): 0, Subsets: 2</td><td>Perms: 1, C(1,1): 1, C(1,2): 0, Subsets: 2</td><td><span class="badge-pass">PASS</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+    <section class="panel" id="s5">
+      <div class="panel-head"><span class="num-badge">5</span><h2 style="margin:0">Test Cases</h2></div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Category</th><th>Input</th><th>Expected Counts</th><th>Actual Counts</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>TC1</td><td>Normal</td><td><code>{1,2,3}, k=2</code></td><td>6 perms, 3 combs, 8 subsets</td><td>6, 3, 8</td><td><span class="status-ok">PASS</span></td></tr>
+            <tr><td>TC2</td><td>Boundary</td><td><code>{}, k=0</code></td><td>1 perm, 1 comb, 1 subset</td><td>1, 1, 1</td><td><span class="status-ok">PASS</span></td></tr>
+            <tr><td>TC3</td><td>Special</td><td><code>{42}, k=1 &amp; k=2</code></td><td>1 perm, C(1,1)=1, C(1,2)=0, 2 subsets</td><td>1, 1, 0, 2</td><td><span class="status-ok">PASS</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-        <section class="section-card" id="s6">
-          <div class="section-header"><span class="step-num">6</span><h2 style="margin:0">Sample Input &amp; Output (Verified Terminal Capture)</h2></div>
-          <div class="terminal-screen">=== Generating Combinatorial Objects ===
+    <section class="panel" id="s6">
+      <div class="panel-head"><span class="num-badge">6</span><h2 style="margin:0">Sample Input &amp; Output</h2></div>
+      <div class="output-console">=== Generating Combinatorial Objects ===
 
 [Test Case 1: Normal Input {1, 2, 3}, k = 2]
 Permutations (count = 6): {1,2,3} {1,3,2} {2,1,3} {2,3,1} {3,2,1} {3,1,2}
@@ -179,98 +108,82 @@ Permutations (count = 1): {42}
 Combinations C(1,1) (count = 1): {42}
 Combinations C(1,2) [k &gt; n] (count = 0): 
 Subsets (count = 2): {} {42}</div>
-        </section>
+    </section>
 
-        <section class="section-card" id="s7">
-          <div class="section-header"><span class="step-num">7</span><h2 style="margin:0">Time Complexity Analysis</h2></div>
-          <ul>
-            <li><strong>Permutations:</strong> Best = Average = Worst = <code>&Theta;(n &middot; n!)</code> (all <code>n!</code> outputs must be materialized).</li>
-            <li><strong>Combinations <code>C(n, k)</code>:</strong> <code>&Theta;(k &middot; C(n, k))</code> thanks to suffix-length pruning.</li>
-            <li><strong>Subsets:</strong> Recursive backtracking takes <code>&Theta;(n &middot; 2^n)</code> (output size dominates); bitmasking also takes <code>&Theta;(n &middot; 2^n)</code>.</li>
-          </ul>
-        </section>
+    <section class="panel" id="s7">
+      <div class="panel-head"><span class="num-badge">7</span><h2 style="margin:0">Time Complexity Analysis</h2></div>
+      <p>Permutations: <code>&Theta;(n &middot; n!)</code>. Combinations: <code>&Theta;(k &middot; C(n,k))</code>. Subsets: <code>&Theta;(n &middot; 2^n)</code> across best, average, and worst cases.</p>
+    </section>
 
-        <section class="section-card" id="s8">
-          <div class="section-header"><span class="step-num">8</span><h2 style="margin:0">Performance Observation (Table &amp; Graph)</h2></div>
-          <div class="grid-2">
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th><code>n</code> (Subsets)</th><th><code>2^n</code></th><th>Recursive BT (ms)</th><th>Bitmask Iter (ms)</th></tr></thead>
-                <tbody>
-                  <tr><td>10</td><td>1,024</td><td>0.083</td><td>0.274</td></tr>
-                  <tr><td>12</td><td>4,096</td><td>0.286</td><td>1.296</td></tr>
-                  <tr><td>14</td><td>16,384</td><td>0.961</td><td>5.171</td></tr>
-                  <tr><td>16</td><td>65,536</td><td>5.667</td><td>24.850</td></tr>
-                  <tr><td>18</td><td>262,144</td><td>21.575</td><td>103.167</td></tr>
-                  <tr><td>20</td><td>1,048,576</td><td>81.096</td><td>374.358</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th><code>n</code> (Perms)</th><th><code>n!</code></th><th>Swap BT (ms)</th><th>Lex Iter (ms)</th></tr></thead>
-                <tbody>
-                  <tr><td>5</td><td>120</td><td>0.010</td><td>0.009</td></tr>
-                  <tr><td>6</td><td>720</td><td>0.049</td><td>0.049</td></tr>
-                  <tr><td>7</td><td>5,040</td><td>0.415</td><td>0.371</td></tr>
-                  <tr><td>8</td><td>40,320</td><td>3.140</td><td>2.655</td></tr>
-                  <tr><td>9</td><td>362,880</td><td>28.530</td><td>23.641</td></tr>
-                  <tr><td>10</td><td>3,628,800</td><td>286.026</td><td>277.926</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div class="chart-box">
-            <div class="chart-header">
-              <span class="chart-title">Subsets Generation: Recursive Backtracking vs. Iterative Bitmasking</span>
-              <button class="btn" onclick="downloadChartPng('combChart', 'combinatorial-benchmark.png')">Download Graph PNG</button>
-            </div>
-            <canvas id="combChart" class="chart-canvas"></canvas>
-          </div>
-        </section>
-
-        <section class="section-card" id="s9">
-          <div class="section-header"><span class="step-num">9</span><h2 style="margin:0">Comparison with Alternative Approaches</h2></div>
-          <p>
-            For <strong>subsets</strong>, recursive backtracking (<code>81.096 ms</code> at <code>n=20</code>) is <strong>4.6&times; faster</strong> than naive bitmasking (<code>374.358 ms</code>)
-            because backtracking reuses a single mutable vector <code>current</code> and avoids scanning all <code>n</code> bit positions and re-allocating a fresh vector from scratch on every iteration.
-            For <strong>permutations</strong>, iterative <code>std::next_permutation</code> (<code>277.926 ms</code> at <code>n=10</code>) slightly outperforms recursive swap backtracking (<code>286.026 ms</code>)
-            by avoiding recursion frame overhead while naturally producing lexicographic order.
-          </p>
-        </section>
-
-        <section class="section-card" id="s10">
-          <div class="section-header"><span class="step-num">10</span><h2 style="margin:0">Brief Conclusion</h2></div>
-          <p>
-            All combinatorial generators passed every test case and cleanly illustrated exponential (<code>2^n</code>) and factorial (<code>n!</code>) scaling limits—practically
-            restricting exhaustive subset enumeration to <code>n &le; 20–24</code> and permutations to <code>n &le; 10–11</code> without pruning.
-          </p>
-        </section>
-
-        <section class="section-card" id="refs">
-          <div class="section-header"><span class="step-num">R</span><h2 style="margin:0">References</h2></div>
-          <ul>
-            <li>Levitin, A. (2012). <em>Introduction to the Design and Analysis of Algorithms</em>, Section 4.3.</li>
-            <li>C++ Standard Library Reference — <code>&lt;algorithm&gt;</code> <code>std::next_permutation</code>.</li>
-          </ul>
-        </section>
-
-        <div class="pager">
-          <a href="./strassen.html"><span class="pager-label">&larr; Previous</span><span class="pager-title">Lab 1.a Strassen's Matrix</span></a>
-          <a class="next" href="./topological-sort.html"><span class="pager-label">Next &rarr;</span><span class="pager-title">Lab 1.c Topological Sort</span></a>
+    <section class="panel" id="s8">
+      <div class="panel-head"><span class="num-badge">8</span><h2 style="margin:0">Performance Observation (Table &amp; Graph)</h2></div>
+      <div class="grid-2">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th><code>n</code> (Subsets)</th><th><code>2^n</code></th><th>Recursive BT (ms)</th><th>Bitmask Iter (ms)</th></tr></thead>
+            <tbody>
+              <tr><td>10</td><td>1,024</td><td>0.308</td><td>0.910</td></tr>
+              <tr><td>12</td><td>4,096</td><td>0.617</td><td>2.707</td></tr>
+              <tr><td>14</td><td>16,384</td><td>2.237</td><td>11.359</td></tr>
+              <tr><td>16</td><td>65,536</td><td>8.622</td><td>44.339</td></tr>
+              <tr><td>18</td><td>262,144</td><td>42.997</td><td>264.846</td></tr>
+              <tr><td>20</td><td>1,048,576</td><td>238.217</td><td>986.449</td></tr>
+            </tbody>
+          </table>
         </div>
-      </main>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th><code>n</code> (Perms)</th><th><code>n!</code></th><th>Swap BT (ms)</th><th>Lex Iter (ms)</th></tr></thead>
+            <tbody>
+              <tr><td>5</td><td>120</td><td>0.017</td><td>0.013</td></tr>
+              <tr><td>6</td><td>720</td><td>0.087</td><td>0.087</td></tr>
+              <tr><td>7</td><td>5,040</td><td>0.740</td><td>0.613</td></tr>
+              <tr><td>8</td><td>40,320</td><td>5.885</td><td>4.891</td></tr>
+              <tr><td>9</td><td>362,880</td><td>51.403</td><td>50.494</td></tr>
+              <tr><td>10</td><td>3,628,800</td><td>669.882</td><td>805.739</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="graph-card">
+        <div class="graph-head">
+          <strong>Subsets Runtime: Recursive Backtracking vs. Iterative Bitmask</strong>
+          <button class="action-btn" onclick="downloadChartPng('combChart', 'combinatorial-benchmark.png')">Download Graph PNG</button>
+        </div>
+        <canvas id="combChart" class="chart-canvas"></canvas>
+      </div>
+    </section>
+
+    <section class="panel" id="s9">
+      <div class="panel-head"><span class="num-badge">9</span><h2 style="margin:0">Comparison with Alternative Approach</h2></div>
+      <p>Recursive backtracking (<code>238.2 ms</code> at <code>n=20</code>) is ~4.1&times; faster than naive bitmasking (<code>986.4 ms</code>) because backtracking updates one shared buffer instead of testing <code>n</code> bits per mask.</p>
+    </section>
+
+    <section class="panel" id="s10">
+      <div class="panel-head"><span class="num-badge">10</span><h2 style="margin:0">Brief Conclusion</h2></div>
+      <p>Backtracking cleanly handles all three combinatorial families and highlights the practical ceiling of exponential (<code>n &le; 20</code>) and factorial (<code>n &le; 10</code>) enumeration.</p>
+    </section>
+
+    <section class="panel" id="refs">
+      <div class="panel-head"><span class="num-badge">R</span><h2 style="margin:0">References</h2></div>
+      <ul><li>Levitin, A. (2012). <em>Introduction to the Design and Analysis of Algorithms</em>, Section 4.3.</li></ul>
+    </section>
+
+    <div class="bottom-pager">
+      <a href="./strassen.html"><small>&larr; Previous</small><strong>Lab 1.a Strassen's Matrix</strong></a>
+      <a class="next" href="./topological-sort.html"><small>Next &rarr;</small><strong>Lab 1.c Topological Sort</strong></a>
     </div>
-  </div>
+  </main>
+  <footer class="site-footer" id="siteFooter"></footer>
   <script>
     window.addEventListener("DOMContentLoaded", () => {
       window.renderBenchmarkChart("combChart", {
         labels: ["10", "12", "14", "16", "18", "20"],
         xLabel: "Set Size (n)",
-        yLabel: "Runtime (ms)",
+        yLabel: "Time (ms)",
         series: [
-          { name: "Recursive Backtracking", data: [0.083, 0.286, 0.961, 5.667, 21.575, 81.096], color: "#2563eb" },
-          { name: "Iterative Bitmask", data: [0.274, 1.296, 5.171, 24.850, 103.167, 374.358], color: "#d97706" }
+          { name: "Recursive Backtracking", data: [0.308, 0.617, 2.237, 8.622, 42.997, 238.217] },
+          { name: "Iterative Bitmask", data: [0.910, 2.707, 11.359, 44.339, 264.846, 986.449] }
         ]
       });
     });

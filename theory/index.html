@@ -3,81 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Part A: Theory Hub | DAA Portfolio</title>
+  <title>Part A: Theory Hub | Sandesh Pawar (621)</title>
   <link rel="stylesheet" href="../assets/styles.css" />
-  <script src="../assets/config.js"></script>
   <script src="../assets/app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar"></aside>
-    <div class="main-wrap">
-      <header class="topbar" id="topbar"></header>
-      <main class="content">
-        <section class="page-hero">
-          <div class="pill-row">
-            <span class="pill">Part A: Theory</span>
-            <span class="pill green">7 Sub-Topics</span>
-          </div>
-          <h1>Part A: Theory Self-Learning Modules</h1>
-          <p>
-            Purpose: Self-learning in this course emphasizes life-long skills, independent study, and analytical mastery.
-            Each sub-page below follows the exact required structure: <strong>Introduction</strong>, <strong>Description</strong>,
-            <strong>Minimum 3 Examples</strong>, <strong>Algorithm / Pseudocode</strong>, <strong>Time Complexity Analysis</strong>,
-            <strong>Applications</strong>, and <strong>References</strong>.
-          </p>
-        </section>
+  <header class="site-header" id="siteHeader"></header>
+  <main class="page-container">
+    <section class="hero-banner">
+      <div class="eyebrow-row">
+        <span class="tag">Part A: Theory</span>
+        <span class="tag teal">7 Topics</span>
+        <span class="tag indigo">621_SandeshPawar</span>
+      </div>
+      <h1>Part A: Theory Self-Learning Modules</h1>
+      <p class="muted">
+        Each theory topic follows the exact required flow: <strong>1. Introduction</strong>, <strong>2. Description</strong>,
+        <strong>3. Minimum 3 Examples</strong>, <strong>4. Algorithm / Pseudocode</strong>, <strong>5. Time &amp; Space Complexity</strong>,
+        <strong>6. Applications</strong>, and <strong>References</strong>.
+      </p>
+    </section>
 
-        <div class="grid-2">
-          <a class="card-link" href="./master-theorem.html">
-            <span class="pill">i. Recurrence Analysis</span>
-            <h3>Master Theorem</h3>
-            <p>Framework for solving divide-and-conquer recurrences T(n) = aT(n/b) + f(n) across Cases 1, 2, and 3.</p>
-          </a>
-          <a class="card-link" href="./strassen.html">
-            <span class="pill">ii.a Divide &amp; Conquer</span>
-            <h3>Strassen's Matrix Multiplication</h3>
-            <p>Algebraic decomposition using 7 recursive products instead of 8, achieving &Theta;(n^2.807).</p>
-          </a>
-          <a class="card-link" href="./combinatorial.html">
-            <span class="pill">ii.b Classic Paradigms</span>
-            <h3>Generating Combinatorial Objects</h3>
-            <p>State-space traversal and lexicographic/bitmask techniques for permutations, combinations, and subsets.</p>
-          </a>
-          <a class="card-link" href="./topological-sort.html">
-            <span class="pill">ii.c Graph Traversal</span>
-            <h3>Topological Sorting (DFS-Based)</h3>
-            <p>Ordering directed acyclic graph (DAG) vertices using post-order DFS finishing times and cycle detection.</p>
-          </a>
-          <a class="card-link" href="./skip-lists.html">
-            <span class="pill">iii.a Advanced Data Structures</span>
-            <h3>Skip Lists</h3>
-            <p>Randomized multi-layer express-lane linked lists as a simpler probabilistic alternative to balanced trees.</p>
-          </a>
-          <a class="card-link" href="./boyer-moore.html">
-            <span class="pill">iv.a Space-Time Tradeoffs</span>
-            <h3>Boyer–Moore Pattern Matching</h3>
-            <p>Sublinear average-time string matching via Bad-Character and Good-Suffix heuristics.</p>
-          </a>
-          <a class="card-link" href="./tsp-branch-and-bound.html">
-            <span class="pill">v.a Intractability &amp; Pruning</span>
-            <h3>Traveling Salesperson Problem (Branch-and-Bound)</h3>
-            <p>Best-first state-space exploration using reduced cost matrices to prune non-optimal tours.</p>
-          </a>
-        </div>
-
-        <div class="pager">
-          <a href="../index.html">
-            <span class="pager-label">&larr; Previous</span>
-            <span class="pager-title">Portfolio Home</span>
-          </a>
-          <a class="next" href="./master-theorem.html">
-            <span class="pager-label">Start Part A &rarr;</span>
-            <span class="pager-title">i. Master Theorem</span>
-          </a>
-        </div>
-      </main>
+    <div class="grid-2">
+      <a class="module-card" href="./master-theorem.html">
+        <span class="tag">i. Recurrence Analysis</span>
+        <h3>Master Theorem</h3>
+        <p>Solving divide-and-conquer recurrences T(n) = aT(n/b) + f(n) across Cases 1, 2, and 3.</p>
+      </a>
+      <a class="module-card" href="./strassen.html">
+        <span class="tag">ii.a Divide &amp; Conquer</span>
+        <h3>Strassen's Matrix Multiplication</h3>
+        <p>7-multiplication algebraic formulation reducing complexity from O(n&sup3;) to &Theta;(n^2.807).</p>
+      </a>
+      <a class="module-card" href="./combinatorial.html">
+        <span class="tag">ii.b Classic Paradigms</span>
+        <h3>Generating Combinatorial Objects</h3>
+        <p>Systematic generation of permutations, combinations, and subsets.</p>
+      </a>
+      <a class="module-card" href="./topological-sort.html">
+        <span class="tag">ii.c Graph Traversal</span>
+        <h3>Topological Sorting (DFS-Based)</h3>
+        <p>Linear ordering of DAG vertices via post-order DFS finishing times and cycle detection.</p>
+      </a>
+      <a class="module-card" href="./skip-lists.html">
+        <span class="tag">iii.a Advanced Data Structures</span>
+        <h3>Skip Lists</h3>
+        <p>Probabilistic multi-level linked structure achieving expected O(log n) lookup, insert, and delete.</p>
+      </a>
+      <a class="module-card" href="./boyer-moore.html">
+        <span class="tag">iv.a Space-Time Tradeoffs</span>
+        <h3>Boyer–Moore Pattern Matching</h3>
+        <p>Right-to-left pattern matching powered by Bad-Character and Good-Suffix heuristics.</p>
+      </a>
+      <a class="module-card" href="./tsp-branch-and-bound.html">
+        <span class="tag">v.a Intractability &amp; Pruning</span>
+        <h3>Traveling Salesperson Problem (Branch &amp; Bound)</h3>
+        <p>State-space tree search with reduced cost matrix bounding and pruning.</p>
+      </a>
     </div>
-  </div>
+
+    <div class="bottom-pager">
+      <a href="../index.html"><small>&larr; Back</small><strong>Home &amp; Profile</strong></a>
+      <a class="next" href="./master-theorem.html"><small>Start Part A &rarr;</small><strong>i. Master Theorem</strong></a>
+    </div>
+  </main>
+  <footer class="site-footer" id="siteFooter"></footer>
 </body>
 </html>

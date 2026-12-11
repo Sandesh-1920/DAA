@@ -3,180 +3,101 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TSP Branch &amp; Bound vs Brute Force (Lab 4) | DAA Portfolio</title>
+  <title>TSP Branch &amp; Bound (Lab 4) | Sandesh Pawar (621)</title>
   <link rel="stylesheet" href="../assets/styles.css" />
-  <script src="../assets/config.js"></script>
   <script src="../assets/charts.js"></script>
   <script src="../assets/app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar"></aside>
-    <div class="main-wrap">
-      <header class="topbar" id="topbar"></header>
-      <main class="content">
-        <section class="page-hero">
-          <div class="pill-row">
-            <span class="pill green">Part B: Lab 4</span>
-            <span class="pill">Branch-and-Bound &amp; Intractability</span>
-            <a class="pill amber" href="../theory/tsp-branch-and-bound.html">View Theory &rarr;</a>
-          </div>
-          <h1>Traveling Salesperson Problem (Branch-and-Bound vs. Brute Force)</h1>
-          <p class="muted">Least-cost Branch-and-Bound using Reduced Cost Matrix bounding compared against Brute-Force permutation search on n = 4..11 cities.</p>
-          <div class="jump-bar">
-            <a class="jump-link" href="#s1">1. Intro</a>
-            <a class="jump-link" href="#s2">2. Problem</a>
-            <a class="jump-link" href="#s3">3. C++ Code</a>
-            <a class="jump-link" href="#s4">4. Dry Run</a>
-            <a class="jump-link" href="#s5">5. Test Cases</a>
-            <a class="jump-link" href="#s6">6. Sample I/O</a>
-            <a class="jump-link" href="#s7">7. Complexity</a>
-            <a class="jump-link" href="#s8">8. Benchmark</a>
-            <a class="jump-link" href="#s9">9. Comparison</a>
-            <a class="jump-link" href="#s10">10. Conclusion</a>
-          </div>
-        </section>
+  <header class="site-header" id="siteHeader"></header>
+  <main class="page-container">
+    <section class="hero-banner">
+      <div class="eyebrow-row">
+        <span class="tag teal">Part B: Lab 4</span>
+        <span class="tag">Branch-and-Bound &amp; Intractability</span>
+        <a class="tag indigo" href="../theory/tsp-branch-and-bound.html">View Theory &rarr;</a>
+      </div>
+      <h1>Traveling Salesperson Problem (Branch-and-Bound vs. Brute Force)</h1>
+      <p class="muted">Reduced cost matrix Branch-and-Bound compared against straightforward Brute Force on small inputs (n = 4..11).</p>
+      <div class="toc-pills">
+        <a href="#s1">1. Intro</a><a href="#s2">2. Problem</a><a href="#s3">3. C++ Code</a>
+        <a href="#s4">4. Dry Run</a><a href="#s5">5. Test Cases</a><a href="#s6">6. Sample I/O</a>
+        <a href="#s7">7. Complexity</a><a href="#s8">8. Benchmark</a><a href="#s9">9. Comparison</a><a href="#s10">10. Conclusion</a>
+      </div>
+    </section>
 
-        <section class="section-card" id="s1">
-          <div class="section-header"><span class="step-num">1</span><h2 style="margin:0">Introduction</h2></div>
-          <p>
-            The Traveling Salesperson Problem (TSP) is a classic NP-hard combinatorial optimization problem. Exhaustively checking all <code>(n &minus; 1)!</code> tours
-            grows super-exponentially. Branch-and-Bound solves TSP exactly by using a <strong>Reduced Cost Matrix</strong> lower bound to prioritize promising partial paths
-            and prune subtrees whose minimum possible cost cannot beat the current incumbent tour.
-          </p>
-        </section>
+    <section class="panel" id="s1">
+      <div class="panel-head"><span class="num-badge">1</span><h2 style="margin:0">Introduction</h2></div>
+      <p>TSP is NP-hard, making naive <code>(n &minus; 1)!</code> permutation enumeration impractical beyond small graphs. Branch-and-Bound prunes non-promising partial tours using reduced cost matrix lower bounds.</p>
+    </section>
 
-        <section class="section-card" id="s2">
-          <div class="section-header"><span class="step-num">2</span><h2 style="margin:0">Problem Definition</h2></div>
-          <p>
-            Given an <code>n &times; n</code> weighted adjacency matrix <code>costMatrix</code> (with <code>INF</code> on missing edges and diagonal),
-            find a minimum-cost Hamiltonian cycle starting and ending at city <code>0</code>. Compare optimality, node count, and runtime between
-            Best-First Branch-and-Bound and Brute Force on small instances (<code>n = 4..11</code>).
-          </p>
-        </section>
+    <section class="panel" id="s2">
+      <div class="panel-head"><span class="num-badge">2</span><h2 style="margin:0">Problem Definition</h2></div>
+      <p>Given an <code>n &times; n</code> weighted matrix, find the minimum-cost tour starting and ending at city <code>0</code> using Best-First Branch-and-Bound and compare nodes explored and runtime against Brute Force.</p>
+    </section>
 
-        <section class="section-card" id="s3">
-          <div class="section-header"><span class="step-num">3</span><h2 style="margin:0">C++ Code (Well-Commented)</h2></div>
-          <p style="margin-bottom:10px">
-            <a class="btn" data-profile-link="codeRepo" data-file="tsp_branch_and_bound.cpp" href="../cpp/tsp_branch_and_bound.cpp" target="_blank">Open Source File (tsp_branch_and_bound.cpp)</a>
-          </p>
-          <div class="code-wrap">
-            <div class="code-bar"><span>cpp/tsp_branch_and_bound.cpp (C++17)</span><button class="copy-btn">Copy</button></div>
-<pre><code>struct BBNode {
-    vector&lt;vector&lt;int&gt;&gt; reducedMatrix;
-    vector&lt;int&gt; path;
-    int cost, vertex, level;
-    bool operator&gt;(const BBNode&amp; other) const { return cost &gt; other.cost; }
-};
+    <section class="panel" id="s3">
+      <div class="panel-head"><span class="num-badge">3</span><h2 style="margin:0">C++ Code (Well-Commented)</h2></div>
+      <p style="margin-bottom:10px"><a class="action-btn" href="../cpp/tsp_branch_and_bound.cpp" target="_blank">View Source: cpp/tsp_branch_and_bound.cpp</a></p>
+      <div class="code-box">
+        <div class="code-top"><span>cpp/tsp_branch_and_bound.cpp (C++17)</span><button class="copy-btn">Copy</button></div>
+<pre><code>while (!pq.empty()) {
+    BBNode curr = pq.top(); pq.pop();
+    nodesExplored++;
+    if (curr.cost &gt;= bestCost) continue; // Prune non-promising branch
 
-// Reduces each row and column so every row/col with finite entries has a 0
-int reduceMatrix(vector&lt;vector&lt;int&gt;&gt;&amp; mat) {
-    int n = static_cast&lt;int&gt;(mat.size()), reduction = 0;
-    for (int i = 0; i &lt; n; ++i) {
-        int rowMin = INF;
-        for (int j = 0; j &lt; n; ++j) rowMin = min(rowMin, mat[i][j]);
-        if (rowMin != INF &amp;&amp; rowMin &gt; 0) {
-            reduction += rowMin;
-            for (int j = 0; j &lt; n; ++j)
-                if (mat[i][j] != INF) mat[i][j] -= rowMin;
+    if (curr.level == n - 1) {
+        if (costMatrix[curr.vertex][0] &lt; INF &amp;&amp; curr.cost &lt; bestCost) {
+            bestCost = curr.cost;
+            bestPath = curr.path;
+            bestPath.push_back(0);
+        }
+        continue;
+    }
+
+    for (int nextCity = 0; nextCity &lt; n; ++nextCity) {
+        if (curr.reducedMatrix[curr.vertex][nextCity] == INF) continue;
+        BBNode child;
+        child.reducedMatrix = curr.reducedMatrix;
+        int edgeCost = curr.reducedMatrix[curr.vertex][nextCity];
+        for (int k = 0; k &lt; n; ++k) {
+            child.reducedMatrix[curr.vertex][k] = INF;
+            child.reducedMatrix[k][nextCity] = INF;
+        }
+        child.reducedMatrix[nextCity][0] = INF;
+        child.cost = curr.cost + edgeCost + reduceMatrix(child.reducedMatrix);
+        if (child.cost &lt; bestCost) {
+            child.path = curr.path; child.path.push_back(nextCity);
+            child.vertex = nextCity; child.level = curr.level + 1;
+            pq.push(move(child));
         }
     }
-    for (int j = 0; j &lt; n; ++j) {
-        int colMin = INF;
-        for (int i = 0; i &lt; n; ++i) colMin = min(colMin, mat[i][j]);
-        if (colMin != INF &amp;&amp; colMin &gt; 0) {
-            reduction += colMin;
-            for (int i = 0; i &lt; n; ++i)
-                if (mat[i][j] != INF) mat[i][j] -= colMin;
-        }
-    }
-    return reduction;
-}
-
-TSPResult tspBranchAndBound(const vector&lt;vector&lt;int&gt;&gt;&amp; costMatrix) {
-    int n = static_cast&lt;int&gt;(costMatrix.size());
-    if (n &lt;= 1) return {0, {0, 0}, 1};
-
-    priority_queue&lt;BBNode, vector&lt;BBNode&gt;, greater&lt;BBNode&gt;&gt; pq;
-    BBNode root;
-    root.reducedMatrix = costMatrix;
-    for (int i = 0; i &lt; n; ++i) root.reducedMatrix[i][i] = INF;
-    root.cost = reduceMatrix(root.reducedMatrix);
-    root.path = {0}; root.vertex = 0; root.level = 0;
-    pq.push(root);
-
-    int bestCost = INF;
-    vector&lt;int&gt; bestPath;
-    long long nodesExplored = 0;
-
-    while (!pq.empty()) {
-        BBNode curr = pq.top(); pq.pop();
-        nodesExplored++;
-        if (curr.cost &gt;= bestCost) continue; // Prune!
-
-        if (curr.level == n - 1) {
-            if (costMatrix[curr.vertex][0] &lt; INF &amp;&amp; curr.cost &lt; bestCost) {
-                bestCost = curr.cost;
-                bestPath = curr.path;
-                bestPath.push_back(0);
-            }
-            continue;
-        }
-
-        for (int nextCity = 0; nextCity &lt; n; ++nextCity) {
-            if (curr.reducedMatrix[curr.vertex][nextCity] == INF) continue;
-            BBNode child;
-            child.reducedMatrix = curr.reducedMatrix;
-            int edgeReducedCost = curr.reducedMatrix[curr.vertex][nextCity];
-            for (int k = 0; k &lt; n; ++k) {
-                child.reducedMatrix[curr.vertex][k] = INF;
-                child.reducedMatrix[k][nextCity] = INF;
-            }
-            child.reducedMatrix[nextCity][0] = INF; // Prevent subtour
-            child.cost = curr.cost + edgeReducedCost + reduceMatrix(child.reducedMatrix);
-            if (child.cost &lt; bestCost) {
-                child.path = curr.path;
-                child.path.push_back(nextCity);
-                child.vertex = nextCity;
-                child.level = curr.level + 1;
-                pq.push(move(child));
-            }
-        }
-    }
-    return {bestCost, bestPath, nodesExplored};
 }</code></pre>
-          </div>
-        </section>
+      </div>
+    </section>
 
-        <section class="section-card" id="s4">
-          <div class="section-header"><span class="step-num">4</span><h2 style="margin:0">Dry Run / Execution Trace</h2></div>
-          <p>Tracing Test Case 1 (4-city matrix: <code>[INF,10,15,20], [5,INF,9,10], [6,13,INF,12], [8,8,9,INF]</code>):</p>
-          <ol>
-            <li><strong>Root reduction:</strong> Row mins <code>10+5+6+8 = 29</code>, Col 3 min <code>3</code> &rarr; <code>LB(root) = 32</code>.</li>
-            <li><strong>Level 1 expansion from 0:</strong> Children bounds are <code>0&rarr;1 (32)</code>, <code>0&rarr;2 (37)</code>, <code>0&rarr;3 (39)</code>.</li>
-            <li><strong>Best-first picks <code>0&rarr;1</code> (32):</strong> Expands <code>1&rarr;3 (35)</code> and <code>1&rarr;2 (38)</code>.</li>
-            <li><strong>Completes tour via <code>0&rarr;1&rarr;3&rarr;2&rarr;0</code>:</strong> Total cost = <code>10 + 10 + 9 + 6 = 35</code>.</li>
-            <li><strong>Pruning:</strong> All remaining nodes in heap (<code>37, 38, 39</code>) have <code>LB &ge; 35</code> and are pruned! Only <strong>7 nodes</strong> explored.</li>
-          </ol>
-        </section>
+    <section class="panel" id="s4">
+      <div class="panel-head"><span class="num-badge">4</span><h2 style="margin:0">Dry Run / Execution Trace</h2></div>
+      <p>On the 4-city matrix: root bound is <code>32</code>; expanding <code>0&rarr;1 (32)</code> discovers complete tour <code>0&rarr;1&rarr;3&rarr;2&rarr;0</code> with cost <code>35</code>, immediately pruning branches <code>0&rarr;2 (37)</code> and <code>0&rarr;3 (39)</code> after only 7 nodes.</p>
+    </section>
 
-        <section class="section-card" id="s5">
-          <div class="section-header"><span class="step-num">5</span><h2 style="margin:0">Test Cases (Normal, Boundary &amp; Special)</h2></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>ID</th><th>Category</th><th>Graph</th><th>Expected Optimal Cost</th><th>Actual Cost &amp; Tour</th><th>Status</th></tr></thead>
-              <tbody>
-                <tr><td>TC1</td><td>Normal</td><td>4-city asymmetric cost matrix</td><td><code>35</code></td><td><code>35</code> (<code>0 &rarr; 1 &rarr; 3 &rarr; 2 &rarr; 0</code>)</td><td><span class="badge-pass">PASS</span></td></tr>
-                <tr><td>TC2</td><td>Boundary</td><td>2-city trivial tour (<code>25 + 15</code>)</td><td><code>40</code></td><td><code>40</code> (<code>0 &rarr; 1 &rarr; 0</code>)</td><td><span class="badge-pass">PASS</span></td></tr>
-                <tr><td>TC3</td><td>Special</td><td>5-city matrix</td><td><code>28</code></td><td><code>28</code> (<code>0 &rarr; 3 &rarr; 1 &rarr; 4 &rarr; 2 &rarr; 0</code>)</td><td><span class="badge-pass">PASS</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+    <section class="panel" id="s5">
+      <div class="panel-head"><span class="num-badge">5</span><h2 style="margin:0">Test Cases</h2></div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Category</th><th>Graph</th><th>Expected Cost</th><th>Actual Tour &amp; Cost</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>TC1</td><td>Normal</td><td>4-city asymmetric</td><td><code>35</code></td><td><code>35</code> (<code>0&rarr;1&rarr;3&rarr;2&rarr;0</code>)</td><td><span class="status-ok">PASS</span></td></tr>
+            <tr><td>TC2</td><td>Boundary</td><td>2-city trivial</td><td><code>40</code></td><td><code>40</code> (<code>0&rarr;1&rarr;0</code>)</td><td><span class="status-ok">PASS</span></td></tr>
+            <tr><td>TC3</td><td>Special</td><td>5-city matrix</td><td><code>28</code></td><td><code>28</code> (<code>0&rarr;3&rarr;1&rarr;4&rarr;2&rarr;0</code>)</td><td><span class="status-ok">PASS</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-        <section class="section-card" id="s6">
-          <div class="section-header"><span class="step-num">6</span><h2 style="margin:0">Sample Input &amp; Output (Verified Terminal Capture)</h2></div>
-          <div class="terminal-screen">=== Traveling Salesperson Problem: Branch-and-Bound vs Brute Force ===
+    <section class="panel" id="s6">
+      <div class="panel-head"><span class="num-badge">6</span><h2 style="margin:0">Sample Input &amp; Output</h2></div>
+      <div class="output-console">=== Traveling Salesperson Problem: Branch-and-Bound vs Brute Force ===
 
 [Test Case 1: Normal 4-City Asymmetric Matrix]
 Branch-and-Bound Cost: 35 | Tour: 0 -&gt; 1 -&gt; 3 -&gt; 2 -&gt; 0
@@ -191,85 +112,69 @@ Match: PASS
 Branch-and-Bound Cost: 28 | Tour: 0 -&gt; 3 -&gt; 1 -&gt; 4 -&gt; 2 -&gt; 0
 Brute Force Cost     : 28 | Tour: 0 -&gt; 3 -&gt; 1 -&gt; 4 -&gt; 2 -&gt; 0
 Nodes Explored (BB vs BF): 11 vs 24 | Match: PASS</div>
-        </section>
+    </section>
 
-        <section class="section-card" id="s7">
-          <div class="section-header"><span class="step-num">7</span><h2 style="margin:0">Time Complexity Analysis</h2></div>
-          <ul>
-            <li><strong>Best Case:</strong> <code>O(n^3)</code> when the optimal path is discovered immediately along the first branch and all sibling branches are pruned at level 1.</li>
-            <li><strong>Average Case:</strong> Sub-factorial pruning (e.g. only 253 nodes explored out of <code>10! = 3,628,800</code> permutations at <code>n = 11</code>).</li>
-            <li><strong>Worst Case:</strong> <code>O(n! &middot; n^2)</code> if all edge weights are identical and no pruning occurs.</li>
-          </ul>
-        </section>
+    <section class="panel" id="s7">
+      <div class="panel-head"><span class="num-badge">7</span><h2 style="margin:0">Time Complexity Analysis</h2></div>
+      <p><strong>Best:</strong> <code>O(n^3)</code>. <strong>Average:</strong> Massive pruning (253 nodes vs 3,628,800 at <code>n=11</code>). <strong>Worst Case:</strong> <code>O(n! &middot; n&sup2;)</code>.</p>
+    </section>
 
-        <section class="section-card" id="s8">
-          <div class="section-header"><span class="step-num">8</span><h2 style="margin:0">Performance Observation (Table &amp; Graph)</h2></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Cities (<code>n</code>)</th><th>Brute Force (ms)</th><th>Branch-and-Bound (ms)</th><th>B&amp;B Nodes Explored</th><th><code>(n-1)!</code> Tours</th><th>Match</th></tr></thead>
-              <tbody>
-                <tr><td>4</td><td>0.001</td><td>0.013</td><td>9</td><td>6</td><td><span class="badge-pass">PASS</span></td></tr>
-                <tr><td>5</td><td>0.001</td><td>0.022</td><td>11</td><td>24</td><td><span class="badge-pass">PASS</span></td></tr>
-                <tr><td>6</td><td>0.002</td><td>0.026</td><td>16</td><td>120</td><td><span class="badge-pass">PASS</span></td></tr>
-                <tr><td>7</td><td>0.008</td><td>0.042</td><td>22</td><td>720</td><td><span class="badge-pass">PASS</span></td></tr>
-                <tr><td>8</td><td>0.048</td><td>0.053</td><td>29</td><td>5,040</td><td><span class="badge-pass">PASS</span></td></tr>
-                <tr><td>9</td><td>0.400</td><td>0.107</td><td>44</td><td>40,320</td><td><span class="badge-pass">PASS</span></td></tr>
-                <tr><td>10</td><td>3.970</td><td>0.525</td><td>195</td><td>362,880</td><td><span class="badge-pass">PASS</span></td></tr>
-                <tr><td>11</td><td>48.250</td><td>0.657</td><td>253</td><td>3,628,800</td><td><span class="badge-pass">PASS</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="chart-box">
-            <div class="chart-header">
-              <span class="chart-title">TSP Runtime (n = 4..11 Cities): Brute Force vs. Branch-and-Bound</span>
-              <button class="btn" onclick="downloadChartPng('tspChart', 'tsp-benchmark.png')">Download Graph PNG</button>
-            </div>
-            <canvas id="tspChart" class="chart-canvas"></canvas>
-          </div>
-        </section>
-
-        <section class="section-card" id="s9">
-          <div class="section-header"><span class="step-num">9</span><h2 style="margin:0">Comparison with Straightforward Brute Force</h2></div>
-          <p>
-            For tiny inputs (<code>n &le; 7</code>), Brute Force is faster in wall-clock time because incrementing an in-place permutation array costs almost nothing,
-            whereas Branch-and-Bound allocates and reduces <code>n &times; n</code> matrices. However, around <strong><code>n = 8–9</code></strong> the crossover occurs dramatically:
-            at <code>n = 11</code>, Brute Force must inspect all <code>3,628,800</code> tours (<code>48.250 ms</code>), while Branch-and-Bound solves the exact optimum by exploring only
-            <strong><code>253</code> nodes in <code>0.657 ms</code></strong>—a <strong>73.4&times; speedup</strong> that continues growing factorially for larger <code>n</code>.
-          </p>
-        </section>
-
-        <section class="section-card" id="s10">
-          <div class="section-header"><span class="step-num">10</span><h2 style="margin:0">Brief Conclusion</h2></div>
-          <p>
-            Branch-and-Bound with reduced cost matrices yields exact optimal TSP tours while pruning over 99.99% of the state space at <code>n = 11</code>,
-            demonstrating how intelligent bounding transforms intractable exhaustive search into practical exact optimization for moderate problem sizes.
-          </p>
-        </section>
-
-        <section class="section-card" id="refs">
-          <div class="section-header"><span class="step-num">R</span><h2 style="margin:0">References</h2></div>
-          <ul>
-            <li>Little, J. D. C., Murty, K. G., Sweeney, D. W., &amp; Karel, C. (1963). An Algorithm for the Traveling Salesman Problem. <em>Operations Research</em>.</li>
-            <li>Levitin, A. (2012). <em>Introduction to the Design and Analysis of Algorithms</em>, Chapter 12.</li>
-          </ul>
-        </section>
-
-        <div class="pager">
-          <a href="./boyer-moore.html"><span class="pager-label">&larr; Previous</span><span class="pager-title">Lab 3 Boyer–Moore</span></a>
-          <a class="next" href="../index.html"><span class="pager-label">Finish &rarr;</span><span class="pager-title">Back to Portfolio Home</span></a>
+    <section class="panel" id="s8">
+      <div class="panel-head"><span class="num-badge">8</span><h2 style="margin:0">Performance Observation (Table &amp; Graph)</h2></div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Cities (<code>n</code>)</th><th>Brute Force (ms)</th><th>Branch &amp; Bound (ms)</th><th>B&amp;B Nodes</th><th><code>(n-1)!</code></th><th>Match</th></tr></thead>
+          <tbody>
+            <tr><td>4</td><td>0.002</td><td>0.035</td><td>9</td><td>6</td><td><span class="status-ok">PASS</span></td></tr>
+            <tr><td>5</td><td>0.003</td><td>0.064</td><td>11</td><td>24</td><td><span class="status-ok">PASS</span></td></tr>
+            <tr><td>6</td><td>0.006</td><td>0.069</td><td>16</td><td>120</td><td><span class="status-ok">PASS</span></td></tr>
+            <tr><td>7</td><td>0.021</td><td>0.109</td><td>22</td><td>720</td><td><span class="status-ok">PASS</span></td></tr>
+            <tr><td>8</td><td>0.122</td><td>0.143</td><td>29</td><td>5,040</td><td><span class="status-ok">PASS</span></td></tr>
+            <tr><td>9</td><td>1.092</td><td>0.270</td><td>44</td><td>40,320</td><td><span class="status-ok">PASS</span></td></tr>
+            <tr><td>10</td><td>12.218</td><td>1.347</td><td>195</td><td>362,880</td><td><span class="status-ok">PASS</span></td></tr>
+            <tr><td>11</td><td>109.698</td><td>1.355</td><td>253</td><td>3,628,800</td><td><span class="status-ok">PASS</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="graph-card">
+        <div class="graph-head">
+          <strong>TSP Runtime (n = 4..11): Brute Force vs. Branch-and-Bound</strong>
+          <button class="action-btn" onclick="downloadChartPng('tspChart', 'tsp-benchmark.png')">Download Graph PNG</button>
         </div>
-      </main>
+        <canvas id="tspChart" class="chart-canvas"></canvas>
+      </div>
+    </section>
+
+    <section class="panel" id="s9">
+      <div class="panel-head"><span class="num-badge">9</span><h2 style="margin:0">Comparison with Brute Force</h2></div>
+      <p>Brute Force wins for tiny graphs (<code>n &le; 7</code>) due to zero matrix allocation overhead, but crosses over sharply around <code>n = 8–9</code>. At <code>n = 11</code>, Branch-and-Bound runs in <code>1.355 ms</code> vs. Brute Force's <code>109.698 ms</code>—over <strong>80&times; faster</strong> while pruning 99.99% of states.</p>
+    </section>
+
+    <section class="panel" id="s10">
+      <div class="panel-head"><span class="num-badge">10</span><h2 style="margin:0">Brief Conclusion</h2></div>
+      <p>Reduced cost matrix Branch-and-Bound finds exact optimal TSP tours orders of magnitude faster than Brute Force as problem size grows.</p>
+    </section>
+
+    <section class="panel" id="refs">
+      <div class="panel-head"><span class="num-badge">R</span><h2 style="margin:0">References</h2></div>
+      <ul><li>Little et al. (1963). An Algorithm for the Traveling Salesman Problem. <em>Operations Research</em>, 11(6).</li></ul>
+    </section>
+
+    <div class="bottom-pager">
+      <a href="./boyer-moore.html"><small>&larr; Previous</small><strong>Lab 3 Boyer–Moore</strong></a>
+      <a class="next" href="../index.html"><small>Finish &rarr;</small><strong>Home &amp; Profile</strong></a>
     </div>
-  </div>
+  </main>
+  <footer class="site-footer" id="siteFooter"></footer>
   <script>
     window.addEventListener("DOMContentLoaded", () => {
       window.renderBenchmarkChart("tspChart", {
         labels: ["4", "5", "6", "7", "8", "9", "10", "11"],
         xLabel: "Number of Cities (n)",
-        yLabel: "Runtime (ms)",
+        yLabel: "Time (ms)",
         series: [
-          { name: "Brute Force O((n-1)!)", data: [0.001, 0.001, 0.002, 0.008, 0.048, 0.400, 3.970, 48.250], color: "#dc2626" },
-          { name: "Branch & Bound", data: [0.013, 0.022, 0.026, 0.042, 0.053, 0.107, 0.525, 0.657], color: "#059669" }
+          { name: "Brute Force O((n-1)!)", data: [0.002, 0.003, 0.006, 0.021, 0.122, 1.092, 12.218, 109.698] },
+          { name: "Branch & Bound", data: [0.035, 0.064, 0.069, 0.109, 0.143, 0.270, 1.347, 1.355] }
         ]
       });
     });
